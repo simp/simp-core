@@ -52,36 +52,63 @@ def load_modules(puppetfile)
   return modules
 end
 
+# Seconds to wait before retrying a rate-limited GitHub API response, or nil
+# if the response is not a rate limit.
+def github_rate_limit_wait(response)
+  return nil unless ['403', '429'].include?(response.code)
+  return response['retry-after'].to_i + 1 if response['retry-after']
+  return [response['x-ratelimit-reset'].to_i - Time.now.to_i, 0].max + 1 if response['x-ratelimit-remaining'] == '0'
+  # Secondary rate limits without headers: GitHub says to wait at least a minute
+  return 60 if response.body.to_s.match?(%r{secondary rate limit}i)
+
+  nil
+end
+
 # GET a GitHub REST API path and return the parsed JSON, or nil on a 404.
 #
 # Set GITHUB_TOKEN: the unauthenticated limit (60 requests/hour) is too low
-# for a full Puppetfile. Network and 5xx errors are retried; anything else
-# raises, so the caller can report 'error' instead of a wrong answer.
-def github_api_get(path, attempts: 3)
+# for a full Puppetfile. Network and 5xx errors are retried, and rate limits
+# wait for the reset and retry; anything else raises, so the caller can
+# report 'error' instead of a wrong answer.
+def github_api_get(path, attempts: 3, rate_limit_waits: 3)
   require 'json'
   require 'net/http'
 
   uri = URI("https://api.github.com#{path}")
   attempt = 0
-  begin
-    attempt += 1
+  waits = 0
+
+  loop do
     request = Net::HTTP::Get.new(uri)
     request['Accept'] = 'application/vnd.github+json'
     request['X-GitHub-Api-Version'] = '2022-11-28'
     token = ENV['GITHUB_TOKEN'].to_s
     request['Authorization'] = "Bearer #{token}" unless token.empty?
 
-    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.request(request) }
-    raise Net::HTTPFatalError.new("GitHub API returned #{response.code}", response) if response.code.start_with?('5')
+    begin
+      attempt += 1
+      response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.request(request) }
+      raise Net::HTTPFatalError.new("GitHub API returned #{response.code}", response) if response.code.start_with?('5')
+    rescue Net::HTTPFatalError, Net::HTTPBadResponse, IOError, SocketError, SystemCallError,
+           Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError, Zlib::Error => e
+      raise "GitHub API request for #{uri.path} failed after #{attempts} attempts: #{e.message}" if attempt >= attempts
+
+      sleep(2 * attempt)
+      next
+    end
+
+    wait = github_rate_limit_wait(response)
+    if wait && waits < rate_limit_waits
+      waits += 1
+      warn "WARNING: GitHub API rate limit hit (#{response.code}); waiting #{wait}s before retrying #{uri.path}"
+      sleep(wait)
+      next
+    end
+
     return nil if response.code == '404'
     raise "GitHub API returned #{response.code} for #{uri.path}: #{response.body.to_s[0, 200]}" unless response.code == '200'
 
-    JSON.parse(response.body)
-  rescue Net::HTTPFatalError, SocketError, SystemCallError, Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError => e
-    raise "GitHub API request for #{uri.path} failed after #{attempts} attempts: #{e.message}" if attempt >= attempts
-
-    sleep(2 * attempt)
-    retry
+    return JSON.parse(response.body)
   end
 end
 
@@ -114,7 +141,8 @@ def update_module_github_status!(mod)
         releases.reject { |r| r['prerelease'] || r['draft'] }.map { |r| r['tag_name'].gsub(/^\D+/,'') }
       ).last
 
-      if latest_version && latest_version != tag.gsub(/^\D+/,'')
+      pinned_version = tag.gsub(%r{^\D+}, '')
+      if latest_version && latest_version != pinned_version && Naturally.sort([pinned_version, latest_version]).last == latest_version
         mod[:published]['GitHub'] = latest_version
       end
     elsif github_api_get("/repos/#{repo}/git/ref/tags/#{tag}")
@@ -154,7 +182,10 @@ def update_module_github_status!(mod)
     ]
 
     begin
-      files = github_api_get("/repos/#{repo}/compare/#{tag}...HEAD")['files'] || []
+      compare = github_api_get("/repos/#{repo}/compare/#{tag}...HEAD")
+      raise "GitHub compare #{tag}...HEAD not found for #{repo}" unless compare
+
+      files = compare['files'] || []
       diff_items = files.map { |f| f['filename'] }.select { |x| to_keep.find { |k| x.start_with?(k) } }
 
       if !diff_items.empty?
@@ -191,6 +222,9 @@ def update_module_github_status!(mod)
       mod[:published]['Puppet Forge'] = 'N/A'
     else
       warn "WARNING: Could not read metadata.json for #{repo} #{mod[:desired_ref]}: #{e.message}"
+      # Without metadata.json the Forge check would query the git tag, not the
+      # module version, and report a false 'no'
+      mod[:published]['Puppet Forge'] = 'error'
     end
   end
 end
@@ -203,7 +237,7 @@ def update_module_puppet_forge_status!(mod)
   mod[:published] ||= {}
   mod[:published]['Puppet Forge'] ||= 'unknown'
 
-  unless mod[:published]['Puppet Forge'] == 'N/A'
+  unless ['N/A', 'error'].include?(mod[:published]['Puppet Forge'])
     begin
       # Now, check the Puppet Forge for the released module
 
@@ -230,8 +264,6 @@ end
 
 def update_module_build_reposync_status!(mod)
   require 'simp/rpm'
-
-  require 'highline'
 
   local_info = []
 
