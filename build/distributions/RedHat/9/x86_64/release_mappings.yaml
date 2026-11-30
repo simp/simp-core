@@ -1,0 +1,13 @@
+---
+# This file houses the *officially supported* SIMP release combinations
+# Other build combinations may work, but unexpected issues may arise.
+simp_releases:
+  7.X:
+    flavors:
+      RedHat:
+        isos:
+          - name:     'rhel-9.8-x86_64-dvd.iso'
+            size:     15540420608
+            checksum: 'c0dd53b73406b85b40d6168d1748e605d71361b2992d282c408b7d7d2e1d2c80'
+        build_command: 'bundle exec rake build:auto[rhel-9.8-x86_64-dvd.iso,7.X]'
+        os_version:   '9.8'
