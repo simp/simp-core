@@ -57,7 +57,6 @@ epel:
   - name: clamav-freshclam
   - name: clamd
   - name: pwgen
-  - name: genisoimage
   - name: lua-json
   - name: elinks
   - name: lua-filesystem
@@ -276,14 +275,11 @@ AppStream:
   - name: selinux-policy-devel
   - name: syslinux-tftpboot
   - name: tmpwatch
+  - name: wget
+  - name: xorriso
   # --------------------------------------------------------------------------
   # Installed for repoclosure
   # --------------------------------------------------------------------------
 
-CRB:
-  url: file:///allowed_imports/codeready-builder-for-rhel-10-x86_64-rpms
-  pulp_remote_options: # example of pulp_remote_options
-    policy: immediate
-  # Nothing on the ISO needs CRB on EL10, but repodetect.sh always adds a
-  # 'crb' repo in local mode, so the ISO still ships an (empty) CRB repo.
-  rpms: []
+# No CRB (CodeReady Builder) repo: nothing on the ISO needs it on EL10, and
+# repodetect.sh and the kickstarts' %post skip it when the ISO has none.
