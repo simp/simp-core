@@ -68,19 +68,25 @@ end
 #
 # Set GITHUB_TOKEN: the unauthenticated limit (60 requests/hour) is too low
 # for a full Puppetfile. Network and 5xx errors are retried, and rate limits
-# wait for the reset and retry; anything else raises, so the caller can
-# report 'error' instead of a wrong answer.
-def github_api_get(path, attempts: 3, rate_limit_waits: 3)
+# wait for the reset and retry. Redirects within api.github.com (a renamed or
+# transferred repository) are followed with a warning, since the Puppetfile
+# should be updated. Anything else raises, so the caller can report 'error'
+# instead of a wrong answer.
+#
+# Pass accept: 'application/vnd.github.raw' to get a file's contents from the
+# contents API instead of its metadata.
+def github_api_get(path, attempts: 3, rate_limit_waits: 3, redirects: 3, accept: 'application/vnd.github+json')
   require 'json'
   require 'net/http'
 
   uri = URI("https://api.github.com#{path}")
   attempt = 0
   waits = 0
+  redirected = 0
 
   loop do
     request = Net::HTTP::Get.new(uri)
-    request['Accept'] = 'application/vnd.github+json'
+    request['Accept'] = accept
     request['X-GitHub-Api-Version'] = '2022-11-28'
     token = ENV['GITHUB_TOKEN'].to_s
     request['Authorization'] = "Bearer #{token}" unless token.empty?
@@ -105,6 +111,19 @@ def github_api_get(path, attempts: 3, rate_limit_waits: 3)
       next
     end
 
+    if ['301', '302', '307', '308'].include?(response.code) && response['location']
+      location = URI.join(uri.to_s, response['location'])
+      # Only follow within the API host, so the token is never sent elsewhere
+      unless location.host == 'api.github.com' && redirected < redirects
+        raise "GitHub API redirected #{uri.request_uri} to #{location}"
+      end
+
+      redirected += 1
+      warn "WARNING: GitHub API redirected #{uri.request_uri} to #{location.request_uri}; the repository may have moved, so check the Puppetfile"
+      uri = location
+      next
+    end
+
     return nil if response.code == '404'
     raise "GitHub API returned #{response.code} for #{uri.path}: #{response.body.to_s[0, 200]}" unless response.code == '200'
 
@@ -121,7 +140,6 @@ end
 
 def update_module_github_status!(mod)
   require 'json'
-  require 'open-uri'
 
   mod[:published] ||= {}
   mod[:published]['GitHub'] ||= 'unknown'
@@ -205,27 +223,22 @@ def update_module_github_status!(mod)
 
   # See if we're a module and update the version information if necessary
   begin
-    URI.open(
-      mod_remote.gsub('github.com','raw.githubusercontent.com') +
-      '/' +
-      mod[:desired_ref] +
-      '/' +
-      'metadata.json'
-    ) do |fh|
-      mod_info = JSON.parse(fh.read)
+    mod_info = github_api_get(
+      "/repos/#{repo}/contents/metadata.json?ref=#{URI.encode_www_form_component(mod[:desired_ref])}",
+      accept: 'application/vnd.github.raw'
+    )
 
+    if mod_info
       mod[:version] = mod_info['version']
-    end
-  rescue StandardError => e
-    if e.is_a?(OpenURI::HTTPError) && e.io.status.first == '404'
+    else
       # No metadata.json at this ref, so we're not a module
       mod[:published]['Puppet Forge'] = 'N/A'
-    else
-      warn "WARNING: Could not read metadata.json for #{repo} #{mod[:desired_ref]}: #{e.message}"
-      # Without metadata.json the Forge check would query the git tag, not the
-      # module version, and report a false 'no'
-      mod[:published]['Puppet Forge'] = 'error'
     end
+  rescue StandardError => e
+    warn "WARNING: Could not read metadata.json for #{repo} #{mod[:desired_ref]}: #{e.message}"
+    # Without metadata.json the Forge check would query the git tag, not the
+    # module version, and report a false 'no'
+    mod[:published]['Puppet Forge'] = 'error'
   end
 end
 
