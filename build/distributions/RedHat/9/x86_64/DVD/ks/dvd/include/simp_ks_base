@@ -1,0 +1,74 @@
+selinux --enforcing
+
+module --name=postgresql --stream=16
+
+%packages
+acl
+aide
+bzip2
+chrony
+crontabs
+dhcp-client
+firewalld
+libaio
+libutempter
+logrotate
+logwatch
+lsof
+mdadm
+net-snmp
+net-tools
+netlabel_tools
+openssh-clients
+openssh-server
+pciutils
+psacct
+quota
+rsync
+shim-x64
+smartmontools
+sssd
+sysstat
+unzip
+usbutils
+vim-enhanced
+wget
+which
+zip
+
+# Security Related
+dracut
+cronie-anacron
+cryptsetup
+gnupg2
+netlabel_tools
+stunnel
+tmpwatch
+
+# OpenVox server and SIMP
+git
+openvox-server
+simp
+simp-adapter
+xorriso
+syslinux-tftpboot
+yum-utils
+
+# In case of broken repo, these should be installed.
+hdparm
+kbd
+policycoreutils
+rootfiles
+selinux-policy-targeted
+setserial
+sysfsutils
+
+# Don't install these
+-rhn-check
+-rhn-setup
+-rhnsd
+-sendmail
+-subscription-manager
+-sysklogd
+-yum-rhn-plugin
+%end

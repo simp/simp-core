@@ -1,0 +1,304 @@
+# <repo-shortname>:
+#
+#   pulp_remote_options: [Hash] key/value pairs
+#                         passed directly to the Pulp3 RPM Remotes API when
+#                         creating a new RPM Remote (mirror)
+#
+#   rpms: a list of RPM metadata hashes
+#
+#     Mandatory keys for each rpm:
+#
+#     - name: [String] RPM 'name' field (the 'N' in NEVRA)
+#
+#     Optional keys for rpms:
+#
+#       version: [String,Array] Expression(s) to constrain the RPM version.
+#                Contraint expressions follow the same conventions as Bundler.
+#                (ex: '~> 6.8.0', '= 5.2.1', ['>= 4.2.0', '< 5.0'])
+#
+#       direct_url: [String] When defined, download RPM directly from URL,
+#                   overriding the repo mirror
+#
+#                   NOTE: Pulp won't be able to auto-resolve RPMs using
+#                   direct_urls (and no Remote mirror)  to the best available
+#                   versions or obey `version:` constraints.  Make sure any
+#                   direct_url URLs are kept up to date with new releases!
+#
+#  packagegroups: an (optional) list of RPM package groups
+#
+#     Mandatory keys for each packagegroup:
+#
+#     - id: [String] Packagegroup 'id' (view with `dnf grouplist --ids`)
+#
+#
+#  modules: an (optional) list of RPM module streams
+#
+#     Mandatory keys for each item
+#
+#     - stream: [String] module stream in N:S format (ex: `httpd:2.4`)
+#
+---
+
+epel:
+  url: https://dl.fedoraproject.org/pub/epel/9/Everything/x86_64/
+  rpms:
+  - name: dkms
+  - name: htop        # no deps
+  - name: vim-ansible # depends on appstream: vim-filesystem
+  - name: vim-powerline
+  - name: vim-jellybeans
+  - name: liboath
+  - name: oathtool
+  - name: libnfs
+  - name: pam_oath
+  - name: rubygem-net-ldap
+  - name: pass
+  - name: haveged
+  - name: clamav
+  - name: clamav-freshclam
+  - name: clamd
+  - name: pwgen
+  - name: openssh-ldap-authkeys # AuthorizedKeysCommand script for LDAP
+  - name: iptables-services
+  - name: genisoimage
+  - name: lua-json
+  - name: elinks
+  - name: lua-filesystem
+
+openvox:
+  url: https://yum.voxpupuli.org/openvox9/el/9/x86_64/
+  rpms:
+  - name: openbolt
+  - name: openvox-agent
+  - name: openvox-server
+  - name: openvoxdb
+  - name: openvoxdb-termini
+
+BaseOS:
+  url: file:///allowed_imports/RHEL-9-8-0-BaseOS-x86_64/BaseOS
+  pulp_remote_options: # example of pulp_remote_options
+    policy: immediate
+  packagegroups:
+  - id: core
+  - id: base
+  # environment_groups:  # (Not worth implementing; specify packagegroups)
+  #   - name: minimal-environment
+  rpms:
+  - name: NetworkManager # depends on baseos: NetworkManager-libnm, libndp
+  - name: NetworkManager-tui
+  - name: at
+  - name: autofs
+  - name: audispd-plugins
+  - name: c-ares # provides libcares.so.2 for sssd-common
+  - name: chrony
+  - name: cronie
+  - name: crontabs
+  - name: dhcp-client
+  - name: dhcp-common
+  - name: dhcp-server
+  - name: dnf
+  - name: dnf-automatic
+  - name: dnf-plugins-core
+  - name: efibootmgr
+  - name: efi-filesystem
+  - name: efivar-libs
+  - name: fwupd
+  - name: grub2-common
+  - name: grub2-efi-aa64-modules
+  - name: grub2-efi-x64
+  - name: grub2-efi-x64-modules
+  - name: grub2-pc
+  - name: grub2-tools-minimal
+  - name: gssproxy
+  - name: gzip
+  - name: hdparm
+  - name: kexec-tools
+  - name: lksctp-tools
+  - name: libcurl
+  - name: liblockfile  # in AppStream in CentOS 8Stream
+  - name: libnghttp2
+  - name: libsss_autofs
+  - name: libsss_sudo
+  - name: logrotate
+  - name: lshw
+  - name: lsof
+  - name: lsscsi
+  - name: lvm2
+  - name: mailcap
+  - name: man-db
+  - name: man-pages
+  - name: mcstrans
+  - name: mdadm
+  - name: mlocate
+  - name: mokutil
+  - name: netlabel_tools
+  - name: nfs4-acl-tools
+  - name: nfs-utils
+  - name: openssh
+  - name: openssh-clients
+  - name: openssh-keycat
+  - name: openssh-server
+  - name: openssl
+  - name: openssl-libs
+  - name: openssl-pkcs11
+  - name: policycoreutils
+  - name: policycoreutils-newrole
+  - name: polkit
+  - name: procps-ng
+  - name: quota
+  - name: readline
+  - name: redhat-release       # in AppStream in CentOS 8Stream
+  - name: redhat-release-eula  # in AppStream in CentOS 8Stream
+  - name: rpm
+  - name: rpm-build-libs
+  - name: rpm-libs
+  - name: rpm-plugin-selinux
+  - name: rpm-sign
+  - name: rsync
+  - name: selinux-policy
+  - name: selinux-policy-targeted
+  - name: selinux-policy-mls
+  - name: setools-console
+  - name: setserial
+  - name: shim-x64
+  - name: sssd
+  - name: sssd-ad
+  - name: sssd-client
+  - name: sssd-common
+  - name: sssd-common-pac
+  - name: sssd-dbus
+  - name: sssd-ipa
+  - name: sssd-kcm
+  - name: sssd-krb5
+  - name: sssd-krb5-common
+  - name: sssd-ldap
+  - name: sssd-nfs-idmap
+  - name: sssd-polkit-rules
+  - name: sssd-proxy
+  - name: sssd-tools
+  - name: sssd-winbind-idmap
+  - name: stunnel
+  - name: sudo
+  - name: systemd
+  - name: tcl
+  - name: tmux
+  - name: unzip
+  - name: util-linux
+  - name: yum
+  - name: yum-utils
+  - name: jq
+
+AppStream:
+  url: file:///allowed_imports/RHEL-9-8-0-BaseOS-x86_64/AppStream
+  pulp_remote_options: # example of pulp_remote_options
+    policy: immediate
+  modules:
+    - stream: postgresql:16
+      # provides rpms:
+      #   - postgresql-server (for openvoxdb)
+  rpms:
+  - name: acpid
+  - name: aide
+  - name: annobin
+  - name: bind
+  - name: bind-utils
+  - name: createrepo_c
+  - name: git
+  - name: java-21-openjdk-headless # openvox-server requires jre-21-headless or jre-25-headless
+  - name: libreswan
+  - name: lua
+  - name: mutt
+  - name: net-snmp
+  - name: net-snmp-agent-libs
+  - name: net-snmp-utils
+  - name: nmap
+  - name: nss
+  - name: oddjob
+  - name: oddjob-mkhomedir
+  - name: openscap
+  - name: openscap-devel
+  - name: openscap-engine-sce
+  - name: openscap-python3
+  - name: openscap-scanner
+  - name: openscap-utils
+  - name: openssh-askpass
+  - name: perl
+  - name: perl-NetAddr-IP
+  - name: postgresql-contrib
+  - name: postgresql-server
+  - name: pesign
+  - name: python3-argcomplete # not part of a module
+  - name: rpm-build
+  - name: rpm-mpi-hooks
+  - name: rpm-ostree
+  - name: rpm-ostree-libs
+  - name: rpm-plugin-fapolicyd
+  - name: rsyslog
+  - name: rsyslog-crypto
+  - name: rsyslog-doc
+  - name: rsyslog-gnutls
+  - name: rsyslog-gssapi
+  - name: rsyslog-mysql
+  - name: rsyslog-pgsql
+  - name: rsyslog-snmp
+  - name: scap-security-guide
+  - name: sysfsutils
+  - name: sysstat
+  - name: tftp
+  - name: tftp-server
+  - name: tigervnc
+  - name: tigervnc-server
+  - name: tlog
+  - name: tokyocabinet
+  - name: urlview
+  - name: uuid
+  - name: vim-enhanced
+  - name: 389-ds-base
+  - name: 389-ds-base-libs
+  - name: efivar
+  - name: freeradius
+  - name: httpd
+  - name: logwatch
+  - name: mariadb
+  - name: mod_session
+  - name: mod_ssl
+  - name: mysql-server
+  - name: net-snmp-libs
+  - name: openssl-devel
+  - name: perl-IO-Socket-SSL
+  - name: perl-interpreter
+  - name: perl-libwww-perl
+  - name: policycoreutils-python-utils
+  - name: polkit-docs
+  - name: postfix
+  - name: lua-posix
+  - name: python3-distro
+  - name: python3-lib389
+  - name: quota-rpc
+  - name: readline-devel
+  - name: redhat-display-fonts
+  - name: redhat-mono-fonts
+  - name: redhat-text-fonts
+  - name: rpm-apidocs
+  - name: rpm-cron
+  - name: rpm-devel
+  - name: rpm-plugin-ima
+  - name: rpm-plugin-syslog
+  - name: rpm-plugin-systemd-inhibit
+  - name: rsync-daemon
+  - name: ruby
+  - name: samba-client
+  - name: selinux-policy-devel
+  - name: syslinux-tftpboot
+  - name: tmpwatch
+  # --------------------------------------------------------------------------
+  # Installed for repoclosure
+  # --------------------------------------------------------------------------
+
+CRB:
+  url: file:///allowed_imports/codeready-builder-for-rhel-9-x86_64-rpms
+  pulp_remote_options: # example of pulp_remote_options
+    policy: immediate
+  # Nothing on the ISO needs CRB on EL9, but repodetect.sh always adds a
+  # 'crb' repo in local mode, so the ISO still ships an (empty) CRB repo.
+  rpms: []
