@@ -16,9 +16,11 @@ OpenVox 9.
   diskdetect.sh           Writes the partitioning for the first disk
   repodetect.sh           Writes the repositories, and describes the YUM server
                           layout they expect
-  dvd/                    The SIMP 6 ISO's kickstarts, with their own copies of
-                          diskdetect.sh and repodetect.sh for the SIMP 6 ISO
-                          layout.  These haven't been updated for OpenVox yet.
+  dvd/                    The SIMP ISO's kickstarts (auto.cfg for a SIMP
+                          server, min.cfg for a minimal host).  They install
+                          from the ISO itself and use the repodetect.sh above,
+                          with their own copy of diskdetect.sh.  Boot them with
+                          fips=1 or fips=0; the ISO's boot menus set it.
 
 Each .cfg file lists the #PLACEHOLDERS# to replace and the installer (kernel
 command line) options it supports.  Serve diskdetect.sh and repodetect.sh from

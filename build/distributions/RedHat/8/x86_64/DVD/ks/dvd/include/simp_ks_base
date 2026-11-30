@@ -11,6 +11,7 @@ module --name=perl-IO-Socket-SSL --stream=2.066
 module --name=perl-libwww-perl --stream=6.34
 module --name=ruby --stream=2.7
 module --name=javapackages-runtime --stream=201801
+module --name=postgresql --stream=16
 
 %packages
 acl
@@ -48,7 +49,7 @@ which
 zip
 
 # Security Related
-%include /tmp/dracut_packages
+dracut
 anacron
 cryptsetup-luks
 gnupg
@@ -57,11 +58,10 @@ stunnel
 tmpwatch
 vlock
 
-# Puppet Server Complete Load
-# Make sure open source puppetserver is installed
+# OpenVox server and SIMP
 elinks
 git
-puppetserver
+openvox-server
 simp
 simp-adapter
 mkisofs
