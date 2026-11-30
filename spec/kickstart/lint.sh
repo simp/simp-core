@@ -44,7 +44,13 @@ normalize() {
 }
 
 for version in "${versions[@]}"; do
-  for cfg in "$(ks_dir "$version")"/*.cfg; do
+  # nullglob would make a missing or empty ks/ directory pass silently.
+  cfgs=("$(ks_dir "$version")"/*.cfg)
+  if [ ${#cfgs[@]} -eq 0 ]; then
+    echo "FAIL: EL${version}: no kickstarts in $(ks_dir "$version")"
+    rc=1
+  fi
+  for cfg in "${cfgs[@]}"; do
     name="EL${version}/$(basename "$cfg")"
     # shellcheck disable=SC2016 # a literal password hash
     sed \
@@ -63,7 +69,7 @@ for version in "${versions[@]}"; do
       echo "ok:   ${name}"
     else
       echo "FAIL: ${name}"
-      printf '      %s\n' "$out"
+      while IFS= read -r msg; do printf '      %s\n' "$msg"; done <<< "$out"
       rc=1
     fi
 
@@ -99,7 +105,7 @@ done
 # ksvalidator skips them without -i.
 # where N: the file and line that line N of ks.cfg came from
 where() { echo "${map[$1 - 1]:-?}"; }
-iso_include='^%include[[:space:]]+/mnt/install/repo/ks/dvd/([^[:space:]]+)[[:space:]]*$'
+iso_include='^[[:space:]]*%include[[:space:]]+/mnt/install/repo/ks/dvd/([^[:space:]]+)[[:space:]]*$'
 for version in "${versions[@]}"; do
   dvd="$(ks_dir "$version")/dvd"
   [ -d "$dvd" ] || continue
@@ -134,7 +140,7 @@ for version in "${versions[@]}"; do
                   "${tmp}/ks.map" "${tmp}/ks.cfg")"
     if [ -n "$leftover" ]; then
       echo "FAIL: ${name}: %include from the ISO that wasn't inlined"
-      printf '      %s\n' "$leftover"
+      while IFS= read -r msg; do printf '      %s\n' "$msg"; done <<< "$leftover"
       rc=1
     fi
 
@@ -152,7 +158,9 @@ for version in "${versions[@]}"; do
       rc=1
     fi
 
-    if ! grep -qE "repodetect\.sh '${version}'" "$cfg"; then
+    # Check the inlined file, so the call can live in an include, and skip
+    # commented-out calls.
+    if ! grep -qE "^[^#]*repodetect\.sh '${version}'" "${tmp}/ks.cfg"; then
       echo "FAIL: ${name}: does not run repodetect.sh for EL${version}"
       rc=1
     fi
@@ -161,13 +169,18 @@ for version in "${versions[@]}"; do
     # section<N>.hdr holds the header's line number in ks.cfg and the header.
     rm -f "${tmp}"/section*
     awk -v d="$tmp" '
-      /^%(pre|pre-install|post|onerror|traceback)([[:space:]]|$)/ {
-        f = !match($0, /--interpreter[= ]+[^ ]+/) ||
-            substr($0, RSTART, RLENGTH) ~ /[=\/ ](ba)?sh$/
+      /^[[:space:]]*%(pre|pre-install|post|onerror|traceback)([[:space:]]|$)/ {
+        f = 1
+        if (match($0, /--interpreter[=[:space:]]+[^[:space:]]+/)) {
+          i = substr($0, RSTART, RLENGTH)
+          sub(/^--interpreter[=[:space:]]+/, "", i)
+          gsub(/["\047]/, "", i)
+          f = i ~ /(^|\/)(ba)?sh$/
+        }
         if (f) { n++; print NR "\t" $0 > (d "/section" n ".hdr") }
         next
       }
-      /^%end/ { f = 0 }
+      /^[[:space:]]*%end/ { f = 0 }
       f { print > (d "/section" n ".sh") }' "${tmp}/ks.cfg"
     for hdr in "${tmp}"/section*.hdr; do
       section="${hdr%.hdr}.sh"
