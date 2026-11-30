@@ -6,7 +6,6 @@ module --name=python36
 
 %packages
 @^minimal-environment
-%include /tmp/dracut_packages
 acl
 bzip2
 chrony
