@@ -60,7 +60,6 @@ epel:
   - name: pwgen
   - name: openssh-ldap-authkeys # AuthorizedKeysCommand script for LDAP
   - name: iptables-services
-  - name: genisoimage
   - name: lua-json
   - name: elinks
   - name: lua-filesystem
@@ -291,14 +290,11 @@ AppStream:
   - name: selinux-policy-devel
   - name: syslinux-tftpboot
   - name: tmpwatch
+  - name: wget
+  - name: xorriso
   # --------------------------------------------------------------------------
   # Installed for repoclosure
   # --------------------------------------------------------------------------
 
-CRB:
-  url: file:///allowed_imports/codeready-builder-for-rhel-9-x86_64-rpms
-  pulp_remote_options: # example of pulp_remote_options
-    policy: immediate
-  # Nothing on the ISO needs CRB on EL9, but repodetect.sh always adds a
-  # 'crb' repo in local mode, so the ISO still ships an (empty) CRB repo.
-  rpms: []
+# No CRB (CodeReady Builder) repo: nothing on the ISO needs it on EL9, and
+# repodetect.sh and the kickstarts' %post skip it when the ISO has none.
