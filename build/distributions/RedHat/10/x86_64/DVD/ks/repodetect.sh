@@ -25,7 +25,7 @@
 #
 #   /yum/LINUX_DIST/VERSION/ARCH/            A copy of the OS DVD (.treeinfo,
 #                                            images/, BaseOS/, AppStream/)
-#   /yum/SIMP/LINUX_DIST/VERSION/ARCH/CRB    CodeReady Builder.  Also found
+#   /yum/SIMP/LINUX_DIST/VERSION/ARCH/CRB    CodeReady Builder (optional).  Also found
 #                                            as 'PowerTools' (EL8) or as
 #                                            'codeready-builder-for-rhel-
 #                                            VERSION-ARCH-rpms' (SIMP 6 on
@@ -104,16 +104,19 @@ for dir in $crb_dirs; do
     break
   fi
 done
-if [ -z "$crb" ]; then
-  crb="${crb_dirs%% *}"
-  echo "WARNING: No CodeReady Builder repository at '${simp_uri}' (looked for: ${crb_dirs}); using '${crb}'" >&2
-fi
 
 cat << EOF > /tmp/repo-include
-repo --name="crb" --baseurl="${simp_uri}/${crb}" --noverifyssl
 repo --name="epel" --baseurl="${simp_uri}/epel" --noverifyssl
 repo --name="openvox" --baseurl="${simp_uri}/openvox" --noverifyssl
 EOF
+
+# CodeReady Builder is optional, since anaconda fails on a 'repo' whose
+# baseurl has no repodata (the EL9 SIMP ISO ships none).
+if [ -n "$crb" ]; then
+  echo "repo --name=\"crb\" --baseurl=\"${simp_uri}/${crb}\" --noverifyssl" >> /tmp/repo-include
+else
+  echo "WARNING: No CodeReady Builder repository at '${simp_uri}' (looked for: ${crb_dirs}); not adding one" >&2
+fi
 
 # The SIMP repository is optional, so that a host can be kickstarted before
 # SIMP packages are published for its OS.

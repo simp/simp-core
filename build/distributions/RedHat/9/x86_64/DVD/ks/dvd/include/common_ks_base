@@ -1,0 +1,16 @@
+network --nodns --hostname=puppet.change.me
+# No root password: use the 'simp' user and sudo. Set one after install if needed.
+rootpw --lock
+# No fixed GRUB password: %post asks for one at the console.
+# FIPS mode follows the installer's fips= option; anaconda adds fips=1 when set.
+bootloader
+firewall --enabled --ssh
+firstboot --disable
+timezone --utc GMT
+
+# diskdetect.sh writes zerombr, clearpart and the partitions to /tmp/part-include.
+reboot
+
+%include /tmp/part-include
+%include /tmp/repo-include
+

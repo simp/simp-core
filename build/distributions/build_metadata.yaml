@@ -26,3 +26,8 @@
       'pkg_type': 'rpm'
       'arch':
         - 'x86_64'
+    '9':
+      'build': true
+      'pkg_type': 'rpm'
+      'arch':
+        - 'x86_64'
