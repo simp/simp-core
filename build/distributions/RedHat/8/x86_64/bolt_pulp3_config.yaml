@@ -68,39 +68,17 @@ epel:
   - name: pwgen
   - name: openssh-ldap-authkeys # AuthorizedKeysCommand script for LDAP
 
-puppet6:
-  #url: http://yum.puppet.com/puppet6/el/8/x86_64/
-  url: https://download.simp-project.com/simp/yum/releases/latest/el/8/x86_64/puppet6/
-  pulp_remote_options: # example of pulp_remote_options
-    policy: on_demand  # (`on_demand` is the default behavior)
-  # Versions last updated: 2023/01/29
+openvox:
+  url: https://yum.voxpupuli.org/openvox9/el/8/x86_64/
   rpms:
-  - name: puppet-agent
-    version: '= 6.28.0'
-  - name: puppet-bolt
-    version: '~> 3.26.2'
-  - name: puppet6-release
-  - name: puppetdb
-    version: '~> 6.22.1'
-  - name: puppetdb-termini
-    version: '~> 6.22.1'
-  - name: puppetserver
-    version: '~> 6.20.0'
-
-puppet:
-  #url: http://yum.puppet.com/puppet7/el/8/x86_64/
-  url: https://download.simp-project.com/simp/yum/releases/latest/el/8/x86_64/puppet/
-  rpms:
-  - name: puppet-agent
-  - name: puppet-bolt
-  - name: puppet7-release
-  - name: puppetdb
-  - name: puppetdb-termini
-  - name: puppetserver
-    version: ['>= 7.6.0', '< 8.0.0']
+  - name: openbolt
+  - name: openvox-agent
+  - name: openvox-server
+  - name: openvoxdb
+  - name: openvoxdb-termini
 
 BaseOS:
-  url: file:///allowed_imports/RHEL-8-7-0-BaseOS-x86_64/BaseOS
+  url: file:///allowed_imports/RHEL-8-10-0-BaseOS-x86_64/BaseOS
   #url: https://cdn.redhat.com/content/dist/rhel8/$releasever/x86_64/baseos/os
   #url: https://download.simp-project.com/simp/yum/experimental/simp6/el/8/x86_64/BaseOS/
   pulp_remote_options: # example of pulp_remote_options
@@ -250,7 +228,7 @@ BaseOS:
   - name: yum-utils
 
 AppStream:
-  url: file:///allowed_imports/RHEL-8-7-0-BaseOS-x86_64/AppStream
+  url: file:///allowed_imports/RHEL-8-10-0-BaseOS-x86_64/AppStream
   #url: https://cdn.redhat.com/content/e4s/rhel8/8/x86_64/appstream/os
   #url: https://download.simp-project.com/simp/yum/experimental/simp6/el/8/x86_64/AppStream/
   pulp_remote_options: # example of pulp_remote_options
@@ -288,6 +266,9 @@ AppStream:
     - stream: perl-libwww-perl:6.34:8060020210901111951:9168a43d # nailing to perl 5:26 stream
       # provides rpms:
       #   - python3-distro
+    - stream: postgresql:16
+      # provides rpms:
+      #   - postgresql-server (for openvoxdb)
     - stream: python36:3.6
       # provides rpms:
       #   - python3-distro
@@ -307,19 +288,6 @@ AppStream:
       # provides rpms:
       #    - llvm-libs
   rpms:
-  # ------------------------------------
-  # 389-ds module RPMs
-  # - 1.4.3.30 is the version on the RHEL8.7 ISO
-  # - The only reason the versions are specified is because that they have to match
-  - name: 389-ds-base
-    version: '= 1.4.3.30'
-  - name: 389-ds-base-libs
-    version: '= 1.4.3.30'
-  - name: 389-ds-base-legacy-tools
-    version: '= 1.4.3.30'
-  - name: python3-lib389
-    version: '= 1.4.3.30'
-  # ------------------------------------
   - name: acpid
   - name: aide
   - name: annobin
@@ -328,6 +296,7 @@ AppStream:
   - name: createrepo_c
   - name: genisoimage
   - name: git
+  - name: java-21-openjdk-headless # openvox-server requires jre-21-headless or jre-25-headless
   - name: jq
   - name: libreswan
   - name: lua
@@ -351,6 +320,8 @@ AppStream:
     version: '~> 5.26.3'
   - name: perl-Mozilla-LDAP
   - name: perl-NetAddr-IP
+  - name: postgresql-contrib
+  - name: postgresql-server
   - name: pesign
   - name: python3-argcomplete # not part of a module
   - name: redhat-lsb
@@ -392,7 +363,7 @@ AppStream:
   - name: perl-DBD-MySQL # provides perl(DBD::mysql) for mariadb-server-utils MODULE: perl-DBD-MySQL:4.046
   - name: javapackages-filesystem # provides javapackages-filesystem for java-1.8.0-openjdk-headless MODULE: javapackages-runtime:201801
 
-codeready-builder-for-rhel-8-x86_64-rpms:
+CRB:
   #url: http://vault.centos.org/centos/8/extras/x86_64/os/
   #url: https://download.simp-project.com/simp/yum/experimental/simp6/el/8/x86_64/extras/
   #url: http://mirror.centos.org/centos/8-stream/PowerTools/x86_64/os/
@@ -407,155 +378,3 @@ codeready-builder-for-rhel-8-x86_64-rpms:
     - name: elinks
     - name: lua-filesystem
     - name: lua-posix
-
-postgresql:
-  #url: https://download.simp-project.com/simp/yum/unstable/simp6/el/8Server/x86_64/postgresql/
-  url: https://download.simp-project.com/simp/yum/releases/latest/el/8/x86_64/postgresql/
-  rpms:
-  - name: postgresql96
-  - name: postgresql96-contrib
-  - name: postgresql96-libs
-  - name: postgresql96-server
-
-SIMP:
-  # FIXME: using /unstable/ during 6.6.0 EL8 development; change to latest when ready to release:
-  #
-  #   url: https://download.simp-project.com/simp/yum/releases/latest/el/8server/x86_64/SIMP/
-  #
-  #url: https://download.simp-project.com/simp/yum/github/simp6/el/8Server/x86_64/simp/
-  url: https://download.simp-project.com/simp/yum/releases/latest/el/8/x86_64/SIMP/
-  rpms:
-   - name: pupmod-puppet-systemd
-   - name: pupmod-herculesteam-augeasproviders_core
-     version: '= 3.1.0'
-   - name: pupmod-herculesteam-augeasproviders_grub
-     version: '= 3.2.0'
-   - name: pupmod-herculesteam-augeasproviders_ssh
-     version: '= 4.0.0'
-   - name: pupmod-herculesteam-augeasproviders_sysctl
-     version: '= 2.6.2'
-   - name: pupmod-onyxpoint-gpasswd
-   - name: pupmod-puppet-chrony
-   - name: pupmod-puppet-firewalld
-   - name: pupmod-puppet-gitlab
-   - name: pupmod-puppet-kmod
-   - name: pupmod-puppetlabs-apache
-   - name: pupmod-puppetlabs-concat
-   - name: pupmod-puppetlabs-hocon
-   - name: pupmod-puppetlabs-inifile
-   - name: pupmod-puppetlabs-java
-   - name: pupmod-puppetlabs-motd
-   - name: pupmod-puppetlabs-postgresql
-   - name: pupmod-puppetlabs-puppet_authorization
-   - name: pupmod-puppetlabs-puppetdb
-   - name: pupmod-puppetlabs-ruby_task_helper
-   - name: pupmod-puppetlabs-stdlib
-   - name: pupmod-puppetlabs-translate
-   - name: pupmod-puppet-posix_acl
-   - name: pupmod-puppet-snmp
-   - name: pupmod-puppet-yum
-   - name: pupmod-saz-locales
-   - name: pupmod-saz-timezone
-   - name: pupmod-simp-acpid
-   - name: pupmod-simp-aide
-   - name: pupmod-simp-at
-   - name: pupmod-simp-auditd
-   - name: pupmod-simp-autofs
-   - name: pupmod-simp-clamav
-   - name: pupmod-simp-compliance_markup
-   - name: pupmod-simp-cron
-   - name: pupmod-simp-crypto_policy
-   - name: pupmod-simp-dconf
-   - name: pupmod-simp-deferred_resources
-   - name: pupmod-simp-dhcp
-   - name: pupmod-simp-ds389
-   - name: pupmod-simp-fips
-   - name: pupmod-simp-freeradius
-   - name: pupmod-simp-gdm
-   - name: pupmod-simp-gnome
-   - name: pupmod-simp-haveged
-   - name: pupmod-simp-ima
-   - name: pupmod-simp-iptables
-   - name: pupmod-simp-issue
-   - name: pupmod-simp-krb5
-   - name: pupmod-simp-libreswan
-   - name: pupmod-simp-libvirt
-   - name: pupmod-simp-logrotate
-   - name: pupmod-simp-mate
-   - name: pupmod-simp-mozilla
-   - name: pupmod-simp-named
-   - name: pupmod-simp-nfs
-   - name: pupmod-simp-oath
-   - name: pupmod-simp-oddjob
-   - name: pupmod-simp-openscap
-   - name: pupmod-simp-pam
-   - name: pupmod-simp-pki
-   - name: pupmod-simp-polkit
-   - name: pupmod-simp-postfix
-   - name: pupmod-simp-pupmod
-   - name: pupmod-simp-resolv
-   - name: pupmod-simp-rsync
-   - name: pupmod-simp-rsyslog
-   - name: pupmod-simp-selinux
-   - name: pupmod-simp-simp
-   - name: pupmod-simp-simp_apache
-   - name: pupmod-simp-simp_banners
-   - name: pupmod-simp-simp_ds389
-   - name: pupmod-simp-simp_firewalld
-   - name: pupmod-simp-simp_gitlab
-   - name: pupmod-simp-simp_grub
-   - name: pupmod-simp-simp_nfs
-   - name: pupmod-simp-simp_options
-   - name: pupmod-simp-simp_rsyslog
-   - name: pupmod-simp-simp_snmpd
-   - name: pupmod-simp-simpkv
-   - name: pupmod-simp-simplib
-   - name: pupmod-simp-ssh
-   - name: pupmod-simp-sssd
-   - name: pupmod-simp-stunnel
-   - name: pupmod-simp-sudo
-   - name: pupmod-simp-svckill
-   - name: pupmod-simp-swap
-   - name: pupmod-simp-tftpboot
-   - name: pupmod-simp-tlog
-   - name: pupmod-simp-tpm2
-   - name: pupmod-simp-tuned
-   - name: pupmod-simp-useradd
-   - name: pupmod-simp-vnc
-   - name: pupmod-simp-vox_selinux
-   - name: pupmod-simp-vsftpd
-   - name: pupmod-simp-x2go
-   - name: pupmod-treydock-kdump
-   - name: pupmod-trlinkin-nsswitch
-   - name: rubygem-simp-cli
-   - name: rubygem-simp-cli-doc
-   - name: rubygem-simp-cli-highline
-   - name: simp
-   - name: simp-adapter
-   - name: simp-doc
-   - name: simp-environment-skeleton
-   - name: simp-extras
-   - name: simp-gpgkeys
-   - name: simp-rsync
-   - name: simp-rsync-skeleton
-   - name: simp-selinux-policy
-   - name: simp-utils
-   - name: simp-vendored-r10k
-   - name: simp-vendored-r10k-doc
-   - name: simp-vendored-r10k-gem-colored2
-   - name: simp-vendored-r10k-gem-cri
-   - name: simp-vendored-r10k-gem-faraday
-   - name: simp-vendored-r10k-gem-faraday_middleware
-   - name: simp-vendored-r10k-gem-fast_gettext
-   - name: simp-vendored-r10k-gem-gettext
-   - name: simp-vendored-r10k-gem-gettext-setup
-   - name: simp-vendored-r10k-gem-jwt
-   - name: simp-vendored-r10k-gem-locale
-   - name: simp-vendored-r10k-gem-log4r
-   - name: simp-vendored-r10k-gem-minitar
-   - name: simp-vendored-r10k-gem-multi_json
-   - name: simp-vendored-r10k-gem-multipart-post
-   - name: simp-vendored-r10k-gem-puppet_forge
-   - name: simp-vendored-r10k-gem-r10k
-   - name: simp-vendored-r10k-gem-semantic_puppet
-   - name: simp-vendored-r10k-gem-text
