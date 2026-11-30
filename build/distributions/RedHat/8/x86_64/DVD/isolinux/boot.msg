@@ -1,7 +1,8 @@
 
 
 
- -  0aNOTE:07 To disable FIPS, add 0afips=007 to any option.
+ -  0aNOTE:07 Every option installs in FIPS mode. To install without FIPS,
+    add 0a-nofips07 to the option name, e.g. 0asimp-nofips <ENTER>07.
 
  -  To auto-install SIMP, type 0asimp <ENTER>07.
     - This will erase your existing system!
