@@ -31,3 +31,10 @@
       'pkg_type': 'rpm'
       'arch':
         - 'x86_64'
+    # Informational only: the rake tasks don't read this file. The EL10 ISO
+    # can't be built yet (simp/rubygem-simp-rake-helpers#287).
+    '10':
+      'build': false
+      'pkg_type': 'rpm'
+      'arch':
+        - 'x86_64'

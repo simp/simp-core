@@ -16,6 +16,13 @@ OpenVox 9.
   diskdetect.sh           Writes the partitioning for the first disk
   repodetect.sh           Writes the repositories, and describes the YUM server
                           layout they expect
+  dvd/                    The SIMP ISO's kickstarts (auto.cfg for a SIMP
+                          server, min.cfg for a minimal host).  They install
+                          from the ISO itself and use the diskdetect.sh and
+                          repodetect.sh above.  Boot them with fips=1 or
+                          fips=0; the ISO's boot menus set it.  The EL10 ISO
+                          can't be built yet: it needs
+                          simp/rubygem-simp-rake-helpers#287 for its boot media.
 
 Each .cfg file lists the #PLACEHOLDERS# to replace and the installer (kernel
 command line) options it supports.  Serve diskdetect.sh and repodetect.sh from
