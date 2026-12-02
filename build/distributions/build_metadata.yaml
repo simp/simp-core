@@ -1,6 +1,6 @@
-# This file dictates the default build infrastructure for the supported SIMP operating systems.
-#
-# You can disable builds by setting 'build' to `false` in a given section.
+# This file lists the SIMP operating systems and whether each one's ISO can be
+# built. It is informational only: the rake tasks don't read it, so setting
+# 'build' to `false` does not disable anything.
 #
 # You can enable builds from the rake build infrastructure by passing the name
 # and, optionally, the version and architecture via the `SIMP_BUILD_distro`
@@ -28,6 +28,12 @@
         - 'x86_64'
     '9':
       'build': true
+      'pkg_type': 'rpm'
+      'arch':
+        - 'x86_64'
+    # The EL10 ISO can't be built yet (simp/rubygem-simp-rake-helpers#287).
+    '10':
+      'build': false
       'pkg_type': 'rpm'
       'arch':
         - 'x86_64'
