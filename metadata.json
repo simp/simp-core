@@ -108,7 +108,7 @@
     },
     {
       "name": "simp/iptables",
-      "version_requirement": ">= 9.1.0 < 10.0.0"
+      "version_requirement": ">= 10.0.0 < 11.0.0"
     },
     {
       "name": "simp/issue",
@@ -168,7 +168,7 @@
     },
     {
       "name": "simp/stunnel",
-      "version_requirement": ">= 9.2.0 < 10.0.0"
+      "version_requirement": ">= 10.0.1 < 11.0.0"
     },
     {
       "name": "simp/svckill",
@@ -252,7 +252,7 @@
     },
     {
       "name": "simp/rsyslog",
-      "version_requirement": ">= 10.1.1 < 11.0.0"
+      "version_requirement": ">= 11.0.1 < 12.0.0"
     },
     {
       "name": "simp/selinux",
@@ -272,11 +272,11 @@
     },
     {
       "name": "simp/ssh",
-      "version_requirement": ">= 10.0.0 < 11.0.0"
+      "version_requirement": ">= 11.0.1 < 12.0.0"
     },
     {
       "name": "simp/sssd",
-      "version_requirement": ">= 10.5.0 < 11.0.0"
+      "version_requirement": ">= 11.1.0 < 12.0.0"
     },
     {
       "name": "simp/sudo",
