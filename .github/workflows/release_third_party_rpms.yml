@@ -6,7 +6,9 @@
 # Each third-party module is mirrored at https://github.com/simp/<repo>, and its
 # RPMs are attached to the GitHub Release for its pinned tag in that mirror,
 # the same place a SIMP component's own `release_rpms.yml` puts them. The
-# mirrors carry no workflows of their own, so the builds run here.
+# mirrors have no RPM build workflow of their own, so the builds run here.
+# Their upstream workflows run on tag pushes or manual dispatch; creating a
+# release for an existing tag doesn't trigger them.
 #
 # Every job builds from this commit of simp-core: `build/rpm/dependencies.yaml`
 # and the pins in `Puppetfile.pinned` always come from the same commit.
