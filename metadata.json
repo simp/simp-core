@@ -56,7 +56,7 @@
     },
     {
       "name": "puppetlabs/concat",
-      "version_requirement": ">= 9.1.0 < 10.0.0"
+      "version_requirement": ">= 9.1.0 < 11.0.0"
     },
     {
       "name": "puppetlabs/hocon",
