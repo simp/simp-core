@@ -214,10 +214,6 @@ mod 'simp-gnome',
   :git => 'https://github.com/simp/pupmod-simp-gnome',
   :tag => '10.1.0'
 
-mod 'simp-haveged',
-  :git => 'https://github.com/simp/pupmod-simp-haveged',
-  :tag => '0.15.0'
-
 mod 'simp-ima',
   :git => 'https://github.com/simp/pupmod-simp-ima',
   :tag => '1.1.0'

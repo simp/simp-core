@@ -60,7 +60,6 @@ epel:
   - name: rubygem-highline
   - name: rubygem-net-ldap
   - name: pass
-  - name: haveged
   - name: dnf-plugin-ovl
   - name: clamav
   - name: clamav-update
