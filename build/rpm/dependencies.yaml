@@ -80,6 +80,29 @@
 # (4) This file is only used for simp-rake-helpers >= 5.3.0
 ---
 
+'apache':
+  :ignores:
+    # Only apache::mod::security's opt-in `archive` CRS source uses it
+    - 'pupmod-puppet-archive'
+
+# Vox Pupuli has assumed ownership of the augeasproviders projects.
+# Each version is the last herculesteam release that SIMP shipped.
+'augeasproviders_core':
+  :obsoletes:
+    'pupmod-herculesteam-augeasproviders_core': '3.1.0-1'
+
+'augeasproviders_grub':
+  :obsoletes:
+    'pupmod-herculesteam-augeasproviders_grub': '3.2.0-2'
+
+'augeasproviders_ssh':
+  :obsoletes:
+    'pupmod-herculesteam-augeasproviders_ssh': '4.0.0-2'
+
+'augeasproviders_sysctl':
+  :obsoletes:
+    'pupmod-herculesteam-augeasproviders_sysctl': '2.6.2-1'
+
 # Vox Pupuli has assumed ownership of the chrony project
 'chrony':
   :obsoletes:
@@ -127,6 +150,11 @@
     # exclude pupmod-puppetlabs-registry
     - 'pupmod-puppetlabs-stdlib'
 
+# Vox Pupuli has assumed ownership of the nsswitch project
+'nsswitch':
+  :obsoletes:
+    'pupmod-trlinkin-nsswitch': '2.3.0-1'
+
 'postgresql':
   :requires:
     # exclude pupmod-puppetlabs-apt
@@ -134,12 +162,8 @@
     - 'pupmod-puppetlabs-concat'
 
 'puppetdb':
-  :requires:
-    # exclude pupmod-puppetlabs-firewall
-    - 'pupmod-puppetlabs-inifile'
-      # TODO: Update this once the module is fixed
-    - ['pupmod-puppetlabs-postgresql', '6.5.0', '9.0.0']
-    - 'pupmod-puppetlabs-stdlib'
+  :ignores:
+    - 'pupmod-puppetlabs-firewall'
 
 # simp/ssh was modified to allow users that are not using the full SIMP stack
 # to use puppet/selinux directly. To accomodate this change, the module now
@@ -163,26 +187,10 @@
     'pupmod-simp-systemd': '2.1.0-0'
     'pupmod-camptocamp-systemd': '2-12.0-1'
 
-# Out of maintenance, trying to get re-opened
-# Allows for version bumps on the requirements
-'puppet_authorization':
-  :requires:
-    - ['pupmod-puppetlabs-concat', '1.1.1', '8.0.0']
-    - ['pupmod-puppetlabs-stdlib', '4.6.0', '9.0.0']
-
 # Reverted back to saz-timezone
 'timezone':
   :obsoletes:
     'pupmod-simp-timezone': '5.0.3-0'
-  :requires:
-    # exclude pupmod-stm-debconf
-    - ['pupmod-puppetlabs-stdlib', '2.6.0', '8.0.0']
-
-# Work around issues with augeasproviders deps
-# TODO: Update this once the modules are fixed
-'augeasproviders_grub':
-  :requires:
-    - ['pupmod-herculesteam-augeasproviders_core', '2.4.0', '4.0.0']
-'augeasproviders_ssh':
-  :requires:
-    - ['pupmod-herculesteam-augeasproviders_core', '2.4.0', '4.0.0']
+  :ignores:
+    # stm/debconf is Debian-only
+    - 'pupmod-stm-debconf'
