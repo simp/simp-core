@@ -37,6 +37,19 @@ jobs:
          bundle exec rake check:dot_underscore
          bundle exec rake check:test_file
 
+  simp_spec:
+    name: simp.spec dependencies
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.4.13
+          bundler-cache: true
+      - run: 'command -v rpm || if command -v apt-get; then sudo apt-get update; sudo apt-get install -y rpm; fi ||:'
+      - name: 'Check that simp.spec matches Puppetfile.pinned and metadata.json'
+        run: bundle exec rake check:simp_spec
+
   module_checks:
     name: Puppet module checks
     runs-on: ubuntu-26.04
@@ -88,6 +101,7 @@ jobs:
     needs:
       - validate-yaml
       - rpm_checks
+      - simp_spec
       - module_checks
       - spec-tests
     runs-on: ubuntu-latest
