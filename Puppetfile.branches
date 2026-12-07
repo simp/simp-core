@@ -175,10 +175,6 @@ mod 'simp-compliance_engine',
   :git => 'https://github.com/simp/rubygem-simp-compliance_engine',
   :branch => 'main'
 
-mod 'simp-compliance_markup',
-  :git => 'https://github.com/simp/pupmod-simp-compliance_markup',
-  :branch => 'master'
-
 mod 'simp-cron',
   :git => 'https://github.com/simp/pupmod-simp-cron',
   :branch => 'master'

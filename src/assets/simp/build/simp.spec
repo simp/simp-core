@@ -80,8 +80,6 @@ Requires: pupmod-simp-clamav >= 7.2.0
 Recommends: pupmod-simp-clamav < 8.0.0
 Requires: pupmod-simp-compliance_engine >= 1.2.1
 Recommends: pupmod-simp-compliance_engine < 2.0.0
-Requires: pupmod-simp-compliance_markup >= 4.1.0
-Recommends: pupmod-simp-compliance_markup < 5.0.0
 Requires: pupmod-simp-cron >= 2.1.0
 Recommends: pupmod-simp-cron < 3.0.0
 Requires: pupmod-simp-crypto_policy >= 3.2.2
@@ -362,6 +360,7 @@ fi
     - simp:
       - simp/haveged (deprecated in favor of simp/rngd)
       - simp/ntpd (archived; replaced by puppet/chrony)
+      - simp/compliance_markup (replaced by simp/compliance_engine)
     - simp-extras:
       - puppetlabs/translate
       - treydock/kdump
