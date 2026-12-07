@@ -27,6 +27,7 @@ Obsoletes: pupmod-simp-simpcat <= 6.0.3
 Obsoletes: pupmod-simp-ntpd <= 6.12.1
 
 # Core SIMP Requirements
+# BEGIN GENERATED core: run `bundle exec rake simp_spec:update`; do not edit by hand
 Requires: pupmod-puppet-augeasproviders_core >= 4.2.0
 Recommends: pupmod-puppet-augeasproviders_core < 5.0.0
 Requires: pupmod-puppet-augeasproviders_grub >= 6.0.1
@@ -163,6 +164,8 @@ Requires: pupmod-simp-useradd >= 4.2.0
 Recommends: pupmod-simp-useradd < 5.0.0
 Requires: pupmod-simp-vox_selinux >= 6.1.0
 Recommends: pupmod-simp-vox_selinux < 7.0.0
+# END GENERATED core
+# BEGIN GENERATED tooling: run `bundle exec rake simp_spec:update`; do not edit by hand
 Recommends: rubygem-simp-cli >= 8.0.0, rubygem-simp-cli < 9.0.0
 Recommends: rubygem-simp-cli-doc >= 8.0.0, rubygem-simp-cli-doc < 9.0.0
 Recommends: simp-adapter >= 2.1.1, simp-adapter < 3.0.0
@@ -172,6 +175,7 @@ Recommends: simp-rsync-skeleton >= 7.1.1, simp-rsync-skeleton < 8.0.0
 Recommends: simp-selinux-policy >= 1.1.1, simp-selinux-policy < 2.0.0
 Recommends: simp-utils >= 6.10.0, simp-utils < 7.0.0
 Recommends: simp-vendored-r10k >= 3.14.2, simp-vendored-r10k < 4.0.0
+# END GENERATED tooling
 
 # SIMP Extras
 %package extras
@@ -216,6 +220,7 @@ Obsoletes: pupmod-simp-tpm <= 3.5.3
 Obsoletes: pupmod-simp-xinetd <= 4.8.2
 Obsoletes: pupmod-treydock-kdump <= 1.0.0
 
+# BEGIN GENERATED extras: run `bundle exec rake simp_spec:update`; do not edit by hand
 Requires: simp-adapter >= 2.1.1
 Recommends: simp-adapter < 3.0.0
 Requires: pupmod-ayohrling-local_security_policy >= 1.1.0
@@ -269,6 +274,7 @@ Requires: pupmod-simp-tuned >= 1.1.0
 Requires: pupmod-simp-vnc >= 9.0.1
 Requires: pupmod-simp-vsftpd >= 10.0.1
 Requires: pupmod-simp-x2go >= 1.1.0
+# END GENERATED extras
 
 # The following line ensures the OBE pupmod-electrical-file_concat
 # package is removed when the simp-extras package is upgraded from

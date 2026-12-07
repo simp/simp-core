@@ -9,6 +9,12 @@
 #   release for each component is pinned in this file.
 # * By the time the next SIMP super-release is ready, all components in this file
 #   will be pinned to their intended version.
+# * After changing this file or metadata.json, run
+#   `bundle exec rake simp_spec:update` to regenerate the Requires of the `simp`
+#   and `simp-extras` packages in src/assets/simp/build/simp.spec, and commit
+#   the result. The "simp.spec dependencies" PR check fails until you do.
+#   Automated dependency PRs (Renovate) can't run the task, so push the
+#   regenerated spec to their branch before merging them.
 #
 # ** NOTE: External (non-SIMP) modules are always pinned to the version intended
 #    for the next SIMP release (7.0.0)
