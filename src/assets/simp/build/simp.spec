@@ -78,8 +78,8 @@ Requires: pupmod-simp-auditd >= 11.4.1
 Recommends: pupmod-simp-auditd < 12.0.0
 Requires: pupmod-simp-clamav >= 7.2.0
 Recommends: pupmod-simp-clamav < 8.0.0
-Requires: pupmod-simp-compliance_engine >= 1.2.1
-Recommends: pupmod-simp-compliance_engine < 2.0.0
+Requires: pupmod-simp-compliance_engine >= 2.0.0
+Recommends: pupmod-simp-compliance_engine < 3.0.0
 Requires: pupmod-simp-cron >= 2.1.0
 Recommends: pupmod-simp-cron < 3.0.0
 Requires: pupmod-simp-crypto_policy >= 3.2.2
@@ -245,7 +245,7 @@ Requires: pupmod-simp-nfs >= 9.0.2
 Requires: pupmod-simp-nm >= 0.4.0
 Requires: pupmod-simp-oath >= 1.1.0
 Requires: pupmod-simp-openscap >= 7.1.1
-Requires: pupmod-simp-simp_authselect >= 1.1.1
+Requires: pupmod-simp-simp_authselect >= 1.1.2
 Requires: pupmod-simp-simp_gitlab >= 1.2.2
 Requires: pupmod-simp-simp_grub >= 2.1.0
 Requires: pupmod-simp-simp_nfs >= 2.1.1
