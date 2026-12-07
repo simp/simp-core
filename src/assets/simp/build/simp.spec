@@ -218,15 +218,32 @@ Obsoletes: pupmod-treydock-kdump <= 1.0.0
 
 Requires: simp-adapter >= 2.1.1
 Recommends: simp-adapter < 3.0.0
+Requires: pupmod-ayohrling-local_security_policy >= 1.1.0
+Requires: pupmod-fervid-auditpol >= 1.0.1
+Requires: pupmod-ipcrm-registry_acl >= 0.2.1
+Requires: pupmod-puppet-augeasproviders_shellvar >= 7.0.0
 Requires: pupmod-puppet-authselect >= 2.0.0
 Requires: pupmod-puppet-extlib >= 8.5.0
 Requires: pupmod-puppet-gitlab >= 11.0.0
 Requires: pupmod-puppet-posix_acl >= 3.1.0
 Requires: pupmod-puppet-snmp >= 7.3.0
+Requires: pupmod-puppet-windows_firewall >= 6.0.0
+Requires: pupmod-puppet-windowsfeature >= 5.0.0
+Requires: pupmod-puppetlabs-acl >= 6.0.0
 Requires: pupmod-puppetlabs-augeas_core >= 1.5.0
+Requires: pupmod-puppetlabs-dism >= 1.3.1
 Requires: pupmod-puppetlabs-java >= 11.2.0
+Requires: pupmod-puppetlabs-mount_core >= 2.1.0
+Requires: pupmod-puppetlabs-powershell >= 6.2.0
+Requires: pupmod-puppetlabs-pwshlib >= 2.1.2
+Requires: pupmod-puppetlabs-registry >= 5.0.3
 Requires: pupmod-puppetlabs-ruby_task_helper >= 1.1.0
 Requires: pupmod-saz-locales >= 5.0.0
+Requires: pupmod-sicura-sicura >= 2.0.4
+Requires: pupmod-sicura-simp_enterprise_el >= 3.3.1
+Requires: pupmod-sicura-simp_enterprise_el_disa >= 3.3.6
+Requires: pupmod-sicura-simp_enterprise_windows_disa >= 3.0.7
+Requires: pupmod-sicura-simp_windows >= 3.0.5
 Requires: pupmod-simp-autofs >= 8.2.0
 Requires: pupmod-simp-dconf >= 3.1.0
 Requires: pupmod-simp-freeradius >= 9.1.2
@@ -313,9 +330,26 @@ fi
       - simp/compliance_engine
       - simp/rngd
     - simp-extras:
+      - ayohrling/local_security_policy
+      - fervid/auditpol
+      - ipcrm/registry_acl
+      - puppet/augeasproviders_shellvar
       - puppet/authselect
       - puppet/extlib
+      - puppet/windows_firewall
+      - puppet/windowsfeature
+      - puppetlabs/acl
       - puppetlabs/augeas_core
+      - puppetlabs/dism
+      - puppetlabs/mount_core
+      - puppetlabs/powershell
+      - puppetlabs/pwshlib
+      - puppetlabs/registry
+      - sicura/sicura
+      - sicura/simp_enterprise_el
+      - sicura/simp_enterprise_el_disa
+      - sicura/simp_enterprise_windows_disa
+      - sicura/simp_windows
       - simp/nm
       - simp/simp_authselect
   - Removals:
