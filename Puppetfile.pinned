@@ -504,7 +504,7 @@ mod 'sicura-simp_windows',
 # Dependencies of sicura/simp_windows
 mod 'ayohrling-local_security_policy',
   :git => 'https://github.com/simp/pupmod-ayohrling-local_security_policy',
-  :tag => 'v1.1.0'
+  :ref => 'f8d90f51fb647ed09c7330152e86ad9fec9c95a9'
 
 mod 'fervid-auditpol',
   :git => 'https://github.com/simp/pupmod-fervidus-auditpol',
@@ -540,6 +540,6 @@ mod 'puppetlabs-pwshlib',
 
 mod 'puppetlabs-registry',
   :git => 'https://github.com/simp/pupmod-puppetlabs-registry',
-  :tag => 'v5.0.3'
+  :tag => 'v6.0.0'
 
 # vi:syntax=ruby

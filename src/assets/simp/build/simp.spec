@@ -221,7 +221,7 @@ Obsoletes: pupmod-treydock-kdump <= 1.0.0
 # BEGIN GENERATED extras: run `bundle exec rake simp_spec:update`; do not edit by hand
 Requires: simp-adapter >= 2.1.1
 Recommends: simp-adapter < 3.0.0
-Requires: pupmod-ayohrling-local_security_policy >= 1.1.0
+Requires: pupmod-ayohrling-local_security_policy >= 2.2.0
 Requires: pupmod-fervid-auditpol >= 1.0.1
 Requires: pupmod-ipcrm-registry_acl >= 0.2.1
 Requires: pupmod-puppet-augeasproviders_shellvar >= 7.0.0
@@ -239,7 +239,7 @@ Requires: pupmod-puppetlabs-java >= 12.2.0
 Requires: pupmod-puppetlabs-mount_core >= 2.1.0
 Requires: pupmod-puppetlabs-powershell >= 6.2.0
 Requires: pupmod-puppetlabs-pwshlib >= 2.1.2
-Requires: pupmod-puppetlabs-registry >= 5.0.3
+Requires: pupmod-puppetlabs-registry >= 6.0.0
 Requires: pupmod-puppetlabs-ruby_task_helper >= 1.1.0
 Requires: pupmod-saz-locales >= 5.0.0
 Requires: pupmod-sicura-sicura >= 2.0.4
