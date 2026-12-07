@@ -131,7 +131,7 @@ Vagrant.configure('2') do |c|
     # Set up a STIG-mode client
     stig_mode_hiera = {
       # Enforce in STIG Mode
-      'compliance_markup::enforcement' => ['disa_stig'],
+      'compliance_engine::enforcement' => ['disa_stig'],
       # Make sure the 'vagrant' user can get to root via sudo
       'selinux::login_resources' => {
         'vagrant' => {
@@ -169,7 +169,7 @@ Vagrant.configure('2') do |c|
 
     hiera_yaml['hierarchy'].insert(
       hiera_yaml['hierarchy'].index{|x| x['paths'].include?('default.yaml')},
-      {'name' => 'SIMP Compliance Engine', 'lookup_key' => 'compliance_markup::enforcement'}
+      {'name' => 'SIMP Compliance Engine', 'lookup_key' => 'compliance_engine::enforcement'}
     )
 
     File.open(conf, 'w'){|f| f.puts(hiera_yaml.to_yaml)}
