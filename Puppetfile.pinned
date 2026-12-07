@@ -62,15 +62,15 @@ moduledir 'src/puppet/modules'
 
 mod 'puppet-kmod',
   :git => 'https://github.com/simp/pupmod-voxpupuli-kmod.git',
-  :tag => 'v5.0.0'
+  :tag => 'v5.1.0'
 
 mod 'puppet-systemd',
   :git => 'https://github.com/simp/pupmod-voxpupuli-systemd',
-  :tag => 'v10.3.0'
+  :tag => 'v11.1.0'
 
 mod 'puppet-augeasproviders_core',
   :git => 'https://github.com/simp/augeasproviders_core',
-  :tag => 'v4.2.0'
+  :tag => 'v5.0.0'
 
 mod 'puppet-augeasproviders_grub',
   :git => 'https://github.com/simp/augeasproviders_grub',
@@ -78,7 +78,7 @@ mod 'puppet-augeasproviders_grub',
 
 mod 'puppet-augeasproviders_ssh',
   :git => 'https://github.com/simp/augeasproviders_ssh',
-  :tag => 'v7.0.0'
+  :tag => 'v8.0.0'
 
 mod 'puppet-augeasproviders_sysctl',
   :git => 'https://github.com/simp/augeasproviders_sysctl',
@@ -94,11 +94,11 @@ mod 'simp-gpasswd',
 
 mod 'puppetlabs-apache',
   :git => 'https://github.com/simp/puppetlabs-apache',
-  :tag => 'v13.4.0'
+  :tag => 'v13.6.0'
 
 mod 'puppetlabs-augeas_core',
   :git => 'https://github.com/simp/pupmod-puppetlabs-augeas_core',
-  :tag => 'v1.5.0'
+  :tag => 'v2.1.0'
 
 mod 'puppetlabs-concat',
   :git => 'https://github.com/simp/puppetlabs-concat',
@@ -110,11 +110,11 @@ mod 'puppetlabs-hocon',
 
 mod 'puppetlabs-inifile',
   :git => 'https://github.com/simp/puppetlabs-inifile',
-  :tag => 'v6.4.0'
+  :tag => 'v6.6.1'
 
 mod 'puppetlabs-java',
   :git => 'https://github.com/simp/puppetlabs-java',
-  :tag => 'v11.2.0'
+  :tag => 'v12.2.0'
 
 mod 'puppetlabs-motd',
   :git => 'https://github.com/simp/puppetlabs-motd',
@@ -138,7 +138,7 @@ mod 'puppetlabs-ruby_task_helper',
 
 mod 'puppetlabs-stdlib',
   :git => 'https://github.com/simp/puppetlabs-stdlib',
-  :tag => 'v9.7.0'
+  :tag => 'v10.2.0'
 
 mod 'saz-locales',
   :git => 'https://github.com/simp/pupmod-saz-locales',
@@ -449,7 +449,7 @@ mod 'puppet-nsswitch',
 
 mod 'puppet-chrony',
   :git => 'https://github.com/simp/pupmod-voxpupuli-chrony',
-  :tag => 'v5.0.0'
+  :tag => 'v6.0.0'
 
 mod 'puppet-extlib',
   :git => 'https://github.com/simp/pupmod-voxpupuli-extlib',
@@ -457,15 +457,15 @@ mod 'puppet-extlib',
 
 mod 'puppet-firewalld',
   :git => 'https://github.com/simp/pupmod-voxpupuli-firewalld',
-  :tag => 'v6.0.0'
+  :tag => 'v6.2.0'
 
 mod 'puppet-posix_acl',
   :git => 'https://github.com/simp/pupmod-voxpupuli-posix_acl',
-  :tag => 'v3.1.0'
+  :tag => 'v4.0.0'
 
 mod 'puppet-gitlab',
   :git => 'https://github.com/simp/puppet-gitlab.git',
-  :tag => 'v11.0.0'
+  :tag => 'v11.1.0'
 
 mod 'puppet-snmp',
   :git => 'https://github.com/simp/pupmod-voxpupuli-snmp',
@@ -473,6 +473,6 @@ mod 'puppet-snmp',
 
 mod 'puppet-yum',
   :git => 'https://github.com/simp/pupmod-voxpupuli-yum',
-  :tag => 'v8.2.0'
+  :tag => 'v8.5.2'
 
 # vi:syntax=ruby
