@@ -51,6 +51,8 @@ module SimpSpecRequires
   # a tag.
   VERSION_OVERRIDES = {
     # Pinned to a commit until 0.4.0 is tagged
+    # Upstream never tagged a release; this commit is the Forge 1.0.1 release
+    'fervid-auditpol' => { ref: '478c51d2f2eee6cadc5dc78a1fa8353e59ab88f1', version: '1.0.1' },
     'simp-nm' => { ref: '485b7b3ce4cf35bba0f2c62188c50c364405db80', version: '0.4.0' },
   }.freeze
 
