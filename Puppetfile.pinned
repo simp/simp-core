@@ -174,7 +174,7 @@ mod 'simp-clamav',
 
 mod 'simp-compliance_engine',
   :git => 'https://github.com/simp/rubygem-simp-compliance_engine',
-  :tag => '1.2.1'
+  :tag => '2.0.0'
 
 mod 'simp-cron',
   :git => 'https://github.com/simp/pupmod-simp-cron',
@@ -334,7 +334,7 @@ mod 'simp-simp_apache',
 
 mod 'simp-simp_authselect',
   :git => 'https://github.com/simp/pupmod-simp-simp_authselect',
-  :tag => '1.1.1'
+  :tag => '1.1.2'
 
 mod 'simp-simp_banners',
   :git => 'https://github.com/simp/pupmod-simp-simp_banners',
