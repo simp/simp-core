@@ -20,7 +20,7 @@
   "dependencies": [
     {
       "name": "puppet/systemd",
-      "version_requirement": ">= 7.1.0 < 8.0.0"
+      "version_requirement": ">= 7.1.0 < 11.0.0"
     },
     {
       "name": "puppet-augeasproviders_core",
@@ -56,15 +56,15 @@
     },
     {
       "name": "puppetlabs/concat",
-      "version_requirement": ">= 9.1.0 < 10.0.0"
+      "version_requirement": ">= 9.1.0 < 11.0.0"
     },
     {
       "name": "puppetlabs/hocon",
-      "version_requirement": ">= 2.0.0 < 3.0.0"
+      "version_requirement": ">= 2.0.0 < 4.0.0"
     },
     {
       "name": "puppetlabs/motd",
-      "version_requirement": ">= 7.3.0 < 8.0.0"
+      "version_requirement": ">= 7.3.0 < 9.0.0"
     },
     {
       "name": "puppetlabs/postgresql",
@@ -72,11 +72,11 @@
     },
     {
       "name": "puppetlabs/puppetdb",
-      "version_requirement": ">= 8.1.0 < 9.0.0"
+      "version_requirement": ">= 8.1.0 < 10.0.0"
     },
     {
       "name": "puppetlabs/puppet_authorization",
-      "version_requirement": ">= 1.0.1 < 2.0.0"
+      "version_requirement": ">= 1.0.1 < 3.0.0"
     },
     {
       "name": "saz/timezone",
@@ -256,7 +256,7 @@
     },
     {
       "name": "simp/simp",
-      "version_requirement": ">= 11.0.1 < 12.0.0"
+      "version_requirement": ">= 12.0.0 < 13.0.0"
     },
     {
       "name": "simp/simp_firewalld",
