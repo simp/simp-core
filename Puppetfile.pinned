@@ -487,15 +487,15 @@ mod 'sicura-sicura',
 
 mod 'sicura-simp_enterprise_el',
   :git => 'https://github.com/simp/pupmod-sicura-simp_enterprise_el',
-  :tag => '3.3.1'
+  :tag => '3.4.1'
 
 mod 'sicura-simp_enterprise_el_disa',
   :git => 'https://github.com/simp/pupmod-sicura-simp_enterprise_el_disa',
-  :tag => '3.3.6'
+  :tag => '3.3.12'
 
 mod 'sicura-simp_enterprise_windows_disa',
   :git => 'https://github.com/simp/pupmod-sicura-simp_enterprise_windows_disa',
-  :tag => '3.0.7'
+  :tag => '3.0.8'
 
 mod 'sicura-simp_windows',
   :git => 'https://github.com/simp/pupmod-sicura-simp_windows',
