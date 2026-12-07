@@ -32,7 +32,7 @@
     },
     {
       "name": "puppet-augeasproviders_ssh",
-      "version_requirement": ">= 7.0.0 < 8.0.0"
+      "version_requirement": ">= 7.0.0 < 9.0.0"
     },
     {
       "name": "puppet-augeasproviders_sysctl",
