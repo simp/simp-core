@@ -6,7 +6,11 @@
 #
 # A third-party module is one under `moduledir 'src/puppet/modules'` whose
 # author (the part of its name before the first '-') isn't `simp`, mirrored at
-# https://github.com/simp/<repo> and pinned with `:tag`.
+# https://github.com/simp/<repo> and pinned with `:tag` or `:ref`.
+#
+# Each entry has the module's `name`, its mirror `repo`, the `ref` to check
+# out, and its pinned `tag`. A module pinned with `:ref` has no `tag`; the
+# workflow resolves its `ref` to a commit and releases it as `simp-<version>`.
 #
 # Usage: third_party_rpm_matrix.rb [PUPPETFILE] [MODULE ...]
 #
@@ -45,9 +49,13 @@ third_party = PinnedPuppetfile.new(puppetfile).modules.filter_map do |m|
 
   repo = m[:git].to_s[%r{\Ahttps://github\.com/simp/([^/]+?)(?:\.git)?/?\z}, 1]
   raise "#{m[:name]}: :git isn't a github.com/simp repository: #{m[:git].inspect}" unless repo
-  raise "#{m[:name]}: pinned without :tag" unless m[:tag]
+  raise "#{m[:name]}: pinned without :tag or :ref" unless m[:tag] || m[:ref]
 
-  { 'name' => m[:name], 'repo' => repo, 'tag' => m[:tag] }
+  if m[:tag]
+    { 'name' => m[:name], 'repo' => repo, 'ref' => "refs/tags/#{m[:tag]}", 'tag' => m[:tag] }
+  else
+    { 'name' => m[:name], 'repo' => repo, 'ref' => m[:ref], 'tag' => nil }
+  end
 end
 
 unless wanted.empty?
