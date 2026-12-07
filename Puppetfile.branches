@@ -211,10 +211,6 @@ mod 'simp-gnome',
   :git => 'https://github.com/simp/pupmod-simp-gnome',
   :branch => 'master'
 
-mod 'simp-haveged',
-  :git => 'https://github.com/simp/pupmod-simp-haveged',
-  :branch => 'master'
-
 mod 'simp-ima',
   :git => 'https://github.com/simp/pupmod-simp-ima',
   :branch => 'master'

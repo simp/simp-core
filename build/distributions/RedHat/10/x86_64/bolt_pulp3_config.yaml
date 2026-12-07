@@ -52,7 +52,6 @@ epel:
   - name: libnfs
   - name: pam_oath
   - name: pass
-  - name: haveged
   - name: clamav
   - name: clamav-freshclam
   - name: clamd

@@ -53,7 +53,6 @@ epel:
   - name: pam_oath
   - name: rubygem-net-ldap
   - name: pass
-  - name: haveged
   - name: clamav
   - name: clamav-freshclam
   - name: clamd

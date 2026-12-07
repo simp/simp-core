@@ -231,10 +231,6 @@
       "version_requirement": ">= 2.1.0 < 3.0.0"
     },
     {
-      "name": "simp/haveged",
-      "version_requirement": ">= 0.15.0 < 1.0.0"
-    },
-    {
       "name": "simp/pam",
       "version_requirement": ">= 9.5.0 < 10.0.0"
     },

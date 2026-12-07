@@ -131,6 +131,30 @@
     # ('puppet generate types' fails with puppet-archive).
     - 'pupmod-puppetlabs-stdlib'
 
+# simp/haveged is deprecated in favor of rngd and is no longer part of the
+# release, but these modules still list it as an optional dependency.
+'krb5':
+  :ignores:
+    - pupmod-simp-haveged
+'libreswan':
+  :ignores:
+    - pupmod-simp-haveged
+'postfix':
+  :ignores:
+    - pupmod-simp-haveged
+'pupmod':
+  :ignores:
+    - pupmod-simp-haveged
+'simp_apache':
+  :ignores:
+    - pupmod-simp-haveged
+'stunnel':
+  :ignores:
+    - pupmod-simp-haveged
+'vsftpd':
+  :ignores:
+    - pupmod-simp-haveged
+
 # Voxpupuli has taken ownership of this project
 'kmod':
   :obsoletes:
@@ -174,6 +198,7 @@
 'ssh':
   :ignores:
     - pupmod-puppet-selinux
+    - pupmod-simp-haveged
 
 # Vox Pupuli has assumed ownership of the this project
 'snmp':
