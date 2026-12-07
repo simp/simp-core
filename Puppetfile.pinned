@@ -358,7 +358,7 @@ mod 'simp-simp_firewalld',
 
 mod 'simp-simp_gitlab',
   :git => 'https://github.com/simp/pupmod-simp-simp_gitlab',
-  :tag => '1.2.2'
+  :tag => '1.2.4'
 
 mod 'simp-simp_grub',
   :git => 'https://github.com/simp/pupmod-simp-simp_grub',
