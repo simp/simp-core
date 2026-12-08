@@ -1,13 +1,12 @@
 Summary: SIMP Full Install
 Name: simp
-Version: 7.0.0
-Release: Alpha%{?dist}%{?snapshot_release}
+Version: 7.0.0~alpha.1
+Release: 1%{?dist}
 License: Apache License, Version 2.0
 Group: Applications/System
 
 Buildroot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot
 Buildarch: noarch
-Recommends: lsb
 Recommends: httpd >= 2.2
 
 # These 2 lines are required for upgrades from simp-6.1.0 to simp-6.2+.
@@ -27,83 +26,153 @@ Obsoletes: pupmod-simp-simpcat <= 6.0.3
 Obsoletes: pupmod-simp-ntpd <= 6.12.1
 
 # Core SIMP Requirements
-Requires: pupmod-puppet-augeasproviders_core >= 4.2.0, pupmod-puppet-augeasproviders_core < 5.0.0
-Requires: pupmod-puppet-augeasproviders_grub >= 6.0.1, pupmod-puppet-augeasproviders_grub < 7.0.0
-Requires: pupmod-puppet-augeasproviders_ssh >= 7.0.0, pupmod-puppet-augeasproviders_ssh < 8.0.0
-Requires: pupmod-puppet-augeasproviders_sysctl >= 4.1.0, pupmod-puppet-augeasproviders_sysctl < 5.0.0
-Requires: pupmod-puppet-chrony >= 5.0.0, pupmod-puppet-chrony < 6.0.0
-Requires: pupmod-puppet-firewalld >= 6.0.0, pupmod-puppet-firewalld < 7.0.0
-Requires: pupmod-puppet-kmod >= 5.0.0, pupmod-puppet-kmod < 6.0.0
-Requires: pupmod-puppet-nsswitch >= 4.0.0, pupmod-puppet-nsswitch < 5.0.0
-Requires: pupmod-puppet-systemd >= 7.1.0, pupmod-puppet-systemd < 8.0.0
-Requires: pupmod-puppet-yum >= 8.2.0, pupmod-puppet-yum < 9.0.0
-Requires: pupmod-puppetlabs-apache >= 13.4.0, pupmod-puppetlabs-apache < 14.0.0
-Requires: pupmod-puppetlabs-concat >= 9.1.0, pupmod-puppetlabs-concat < 10.0.0
-Requires: pupmod-puppetlabs-hocon >= 2.0.0, pupmod-puppetlabs-hocon < 3.0.0
-Requires: pupmod-puppetlabs-inifile >= 6.4.0, pupmod-puppetlabs-inifile < 7.0.0
-Requires: pupmod-puppetlabs-motd >= 7.3.0, pupmod-puppetlabs-motd < 8.0.0
-Requires: pupmod-puppetlabs-postgresql >= 10.6.1, pupmod-puppetlabs-postgresql < 11.0.0
-Requires: pupmod-puppetlabs-puppet_authorization >= 1.0.1, pupmod-puppetlabs-puppet_authorization < 2.0.0
-Requires: pupmod-puppetlabs-puppetdb >= 8.1.0, pupmod-puppetlabs-puppetdb < 9.0.0
-Requires: pupmod-puppetlabs-stdlib >= 9.7.0, pupmod-puppetlabs-stdlib < 10.0.0
-Requires: pupmod-saz-timezone >= 7.0.0, pupmod-saz-timezone < 8.0.0
-Requires: pupmod-simp-acpid >= 2.1.0, pupmod-simp-acpid < 3.0.0
-Requires: pupmod-simp-aide >= 9.1.1, pupmod-simp-aide < 10.0.0
-Requires: pupmod-simp-at >= 2.1.0, pupmod-simp-at < 3.0.0
-Requires: pupmod-simp-auditd >= 11.4.1, pupmod-simp-auditd < 12.0.0
-Requires: pupmod-simp-clamav >= 7.2.0, pupmod-simp-clamav < 8.0.0
-Requires: pupmod-simp-compliance_engine >= 1.2.1, pupmod-simp-compliance_engine < 2.0.0
-Requires: pupmod-simp-compliance_markup >= 4.1.0, pupmod-simp-compliance_markup < 5.0.0
-Requires: pupmod-simp-cron >= 2.1.0, pupmod-simp-cron < 3.0.0
-Requires: pupmod-simp-crypto_policy >= 3.2.2, pupmod-simp-crypto_policy < 4.0.0
-Requires: pupmod-simp-deferred_resources >= 1.1.0, pupmod-simp-deferred_resources < 2.0.0
-Requires: pupmod-simp-dhcp >= 8.1.2, pupmod-simp-dhcp < 9.0.0
-Requires: pupmod-simp-ds389 >= 2.1.0, pupmod-simp-ds389 < 3.0.0
-Requires: pupmod-simp-fips >= 2.1.0, pupmod-simp-fips < 3.0.0
-Requires: pupmod-simp-gpasswd >= 2.2.1, pupmod-simp-gpasswd < 3.0.0
-Requires: pupmod-simp-iptables >= 10.0.0, pupmod-simp-iptables < 11.0.0
-Requires: pupmod-simp-issue >= 1.1.0, pupmod-simp-issue < 2.0.0
-Requires: pupmod-simp-logrotate >= 7.2.0, pupmod-simp-logrotate < 8.0.0
-Requires: pupmod-simp-named >= 7.2.0, pupmod-simp-named < 8.0.0
-Requires: pupmod-simp-oddjob >= 3.1.0, pupmod-simp-oddjob < 4.0.0
-Requires: pupmod-simp-pam >= 9.6.0, pupmod-simp-pam < 10.0.0
-Requires: pupmod-simp-pki >= 7.1.0, pupmod-simp-pki < 8.0.0
-Requires: pupmod-simp-polkit >= 7.1.0, pupmod-simp-polkit < 8.0.0
-Requires: pupmod-simp-postfix >= 7.3.0, pupmod-simp-postfix < 8.0.0
-Requires: pupmod-simp-pupmod >= 13.1.1, pupmod-simp-pupmod < 14.0.0
-Requires: pupmod-simp-resolv >= 1.1.0, pupmod-simp-resolv < 2.0.0
-Requires: pupmod-simp-rngd >= 0.2.0, pupmod-simp-rngd < 1.0.0
-Requires: pupmod-simp-rsync >= 8.2.1, pupmod-simp-rsync < 9.0.0
-Requires: pupmod-simp-rsyslog >= 11.0.1, pupmod-simp-rsyslog < 12.0.0
-Requires: pupmod-simp-selinux >= 4.1.0, pupmod-simp-selinux < 5.0.0
-Requires: pupmod-simp-simp >= 11.0.1, pupmod-simp-simp < 12.0.0
-Requires: pupmod-simp-simp_apache >= 9.2.1, pupmod-simp-simp_apache < 10.0.0
-Requires: pupmod-simp-simp_banners >= 1.1.0, pupmod-simp-simp_banners < 2.0.0
-Requires: pupmod-simp-simp_ds389 >= 2.1.0, pupmod-simp-simp_ds389 < 3.0.0
-Requires: pupmod-simp-simp_firewalld >= 3.1.2, pupmod-simp-simp_firewalld < 4.0.0
-Requires: pupmod-simp-simp_options >= 3.2.0, pupmod-simp-simp_options < 4.0.0
-Requires: pupmod-simp-simp_rsyslog >= 1.2.0, pupmod-simp-simp_rsyslog < 2.0.0
-Requires: pupmod-simp-simpkv >= 1.1.0, pupmod-simp-simpkv < 2.0.0
-Requires: pupmod-simp-simplib >= 7.2.3, pupmod-simp-simplib < 8.0.0
-Requires: pupmod-simp-ssh >= 11.0.1, pupmod-simp-ssh < 12.0.0
-Requires: pupmod-simp-sssd >= 11.1.0, pupmod-simp-sssd < 12.0.0
-Requires: pupmod-simp-stunnel >= 10.0.1, pupmod-simp-stunnel < 11.0.0
-Requires: pupmod-simp-sudo >= 7.1.2, pupmod-simp-sudo < 8.0.0
-Requires: pupmod-simp-svckill >= 5.2.2, pupmod-simp-svckill < 6.0.0
-Requires: pupmod-simp-swap >= 1.1.0, pupmod-simp-swap < 2.0.0
-Requires: pupmod-simp-tftpboot >= 9.0.0, pupmod-simp-tftpboot < 10.0.0
-Requires: pupmod-simp-tlog >= 1.1.1, pupmod-simp-tlog < 2.0.0
-Requires: pupmod-simp-useradd >= 4.2.0, pupmod-simp-useradd < 5.0.0
-Requires: pupmod-simp-vox_selinux >= 6.1.0, pupmod-simp-vox_selinux < 7.0.0
+# BEGIN GENERATED core: run `bundle exec rake simp_spec:update`; do not edit by hand
+Requires: pupmod-puppet-augeasproviders_core >= 5.0.0
+Recommends: pupmod-puppet-augeasproviders_core < 6.0.0
+Requires: pupmod-puppet-augeasproviders_grub >= 6.0.1
+Recommends: pupmod-puppet-augeasproviders_grub < 7.0.0
+Requires: pupmod-puppet-augeasproviders_ssh >= 8.0.0
+Recommends: pupmod-puppet-augeasproviders_ssh < 9.0.0
+Requires: pupmod-puppet-augeasproviders_sysctl >= 4.1.0
+Recommends: pupmod-puppet-augeasproviders_sysctl < 5.0.0
+Requires: pupmod-puppet-chrony >= 6.0.0
+Recommends: pupmod-puppet-chrony < 7.0.0
+Requires: pupmod-puppet-firewalld >= 6.2.0
+Recommends: pupmod-puppet-firewalld < 7.0.0
+Requires: pupmod-puppet-kmod >= 5.1.0
+Recommends: pupmod-puppet-kmod < 6.0.0
+Requires: pupmod-puppet-nsswitch >= 4.0.0
+Recommends: pupmod-puppet-nsswitch < 5.0.0
+Requires: pupmod-puppet-systemd >= 11.1.0
+Recommends: pupmod-puppet-systemd < 12.0.0
+Requires: pupmod-puppet-yum >= 8.5.2
+Recommends: pupmod-puppet-yum < 9.0.0
+Requires: pupmod-puppetlabs-apache >= 13.6.0
+Recommends: pupmod-puppetlabs-apache < 14.0.0
+Requires: pupmod-puppetlabs-concat >= 10.1.0
+Recommends: pupmod-puppetlabs-concat < 11.0.0
+Requires: pupmod-puppetlabs-hocon >= 3.0.0
+Recommends: pupmod-puppetlabs-hocon < 4.0.0
+Requires: pupmod-puppetlabs-inifile >= 6.6.1
+Recommends: pupmod-puppetlabs-inifile < 7.0.0
+Requires: pupmod-puppetlabs-motd >= 8.1.1
+Recommends: pupmod-puppetlabs-motd < 9.0.0
+Requires: pupmod-puppetlabs-postgresql >= 10.9.0
+Recommends: pupmod-puppetlabs-postgresql < 11.0.0
+Requires: pupmod-puppetlabs-puppet_authorization >= 2.0.0
+Recommends: pupmod-puppetlabs-puppet_authorization < 3.0.0
+Requires: pupmod-puppetlabs-puppetdb >= 9.0.0
+Recommends: pupmod-puppetlabs-puppetdb < 10.0.0
+Requires: pupmod-puppetlabs-stdlib >= 10.2.0
+Recommends: pupmod-puppetlabs-stdlib < 11.0.0
+Requires: pupmod-saz-timezone >= 7.0.0
+Recommends: pupmod-saz-timezone < 8.0.0
+Requires: pupmod-simp-acpid >= 2.1.0
+Recommends: pupmod-simp-acpid < 3.0.0
+Requires: pupmod-simp-aide >= 9.1.2
+Recommends: pupmod-simp-aide < 10.0.0
+Requires: pupmod-simp-at >= 2.1.0
+Recommends: pupmod-simp-at < 3.0.0
+Requires: pupmod-simp-auditd >= 11.4.1
+Recommends: pupmod-simp-auditd < 12.0.0
+Requires: pupmod-simp-clamav >= 7.2.0
+Recommends: pupmod-simp-clamav < 8.0.0
+Requires: pupmod-simp-compliance_engine >= 2.0.0
+Recommends: pupmod-simp-compliance_engine < 3.0.0
+Requires: pupmod-simp-cron >= 2.1.0
+Recommends: pupmod-simp-cron < 3.0.0
+Requires: pupmod-simp-crypto_policy >= 3.2.2
+Recommends: pupmod-simp-crypto_policy < 4.0.0
+Requires: pupmod-simp-deferred_resources >= 1.1.0
+Recommends: pupmod-simp-deferred_resources < 2.0.0
+Requires: pupmod-simp-dhcp >= 8.1.2
+Recommends: pupmod-simp-dhcp < 9.0.0
+Requires: pupmod-simp-ds389 >= 2.1.1
+Recommends: pupmod-simp-ds389 < 3.0.0
+Requires: pupmod-simp-fips >= 2.1.0
+Recommends: pupmod-simp-fips < 3.0.0
+Requires: pupmod-simp-gpasswd >= 2.2.1
+Recommends: pupmod-simp-gpasswd < 3.0.0
+Requires: pupmod-simp-iptables >= 10.0.0
+Recommends: pupmod-simp-iptables < 11.0.0
+Requires: pupmod-simp-issue >= 1.1.0
+Recommends: pupmod-simp-issue < 2.0.0
+Requires: pupmod-simp-logrotate >= 7.2.0
+Recommends: pupmod-simp-logrotate < 8.0.0
+Requires: pupmod-simp-named >= 7.2.0
+Recommends: pupmod-simp-named < 8.0.0
+Requires: pupmod-simp-oddjob >= 3.1.0
+Recommends: pupmod-simp-oddjob < 4.0.0
+Requires: pupmod-simp-pam >= 9.6.0
+Recommends: pupmod-simp-pam < 10.0.0
+Requires: pupmod-simp-pki >= 7.1.0
+Recommends: pupmod-simp-pki < 8.0.0
+Requires: pupmod-simp-polkit >= 7.1.0
+Recommends: pupmod-simp-polkit < 8.0.0
+Requires: pupmod-simp-postfix >= 7.3.0
+Recommends: pupmod-simp-postfix < 8.0.0
+Requires: pupmod-simp-pupmod >= 13.1.2
+Recommends: pupmod-simp-pupmod < 14.0.0
+Requires: pupmod-simp-resolv >= 1.1.0
+Recommends: pupmod-simp-resolv < 2.0.0
+Requires: pupmod-simp-rngd >= 0.2.0
+Recommends: pupmod-simp-rngd < 1.0.0
+Requires: pupmod-simp-rsync >= 8.2.1
+Recommends: pupmod-simp-rsync < 9.0.0
+Requires: pupmod-simp-rsyslog >= 11.0.1
+Recommends: pupmod-simp-rsyslog < 12.0.0
+Requires: pupmod-simp-selinux >= 4.1.0
+Recommends: pupmod-simp-selinux < 5.0.0
+Requires: pupmod-simp-simp >= 12.0.1
+Recommends: pupmod-simp-simp < 13.0.0
+Requires: pupmod-simp-simp_apache >= 9.2.1
+Recommends: pupmod-simp-simp_apache < 10.0.0
+Requires: pupmod-simp-simp_banners >= 1.1.0
+Recommends: pupmod-simp-simp_banners < 2.0.0
+Requires: pupmod-simp-simp_ds389 >= 2.1.0
+Recommends: pupmod-simp-simp_ds389 < 3.0.0
+Requires: pupmod-simp-simp_firewalld >= 3.1.2
+Recommends: pupmod-simp-simp_firewalld < 4.0.0
+Requires: pupmod-simp-simp_options >= 3.2.0
+Recommends: pupmod-simp-simp_options < 4.0.0
+Requires: pupmod-simp-simp_rsyslog >= 1.2.0
+Recommends: pupmod-simp-simp_rsyslog < 2.0.0
+Requires: pupmod-simp-simpkv >= 1.1.0
+Recommends: pupmod-simp-simpkv < 2.0.0
+Requires: pupmod-simp-simplib >= 7.2.3
+Recommends: pupmod-simp-simplib < 8.0.0
+Requires: pupmod-simp-ssh >= 11.0.2
+Recommends: pupmod-simp-ssh < 12.0.0
+Requires: pupmod-simp-sssd >= 11.2.0
+Recommends: pupmod-simp-sssd < 12.0.0
+Requires: pupmod-simp-stunnel >= 10.0.1
+Recommends: pupmod-simp-stunnel < 11.0.0
+Requires: pupmod-simp-sudo >= 7.1.2
+Recommends: pupmod-simp-sudo < 8.0.0
+Requires: pupmod-simp-svckill >= 5.2.2
+Recommends: pupmod-simp-svckill < 6.0.0
+Requires: pupmod-simp-swap >= 1.1.0
+Recommends: pupmod-simp-swap < 2.0.0
+Requires: pupmod-simp-tftpboot >= 9.0.0
+Recommends: pupmod-simp-tftpboot < 10.0.0
+Requires: pupmod-simp-tlog >= 1.1.1
+Recommends: pupmod-simp-tlog < 2.0.0
+Requires: pupmod-simp-useradd >= 4.2.0
+Recommends: pupmod-simp-useradd < 5.0.0
+Requires: pupmod-simp-vox_selinux >= 6.1.0
+Recommends: pupmod-simp-vox_selinux < 7.0.0
+# END GENERATED core
+# BEGIN GENERATED tooling: run `bundle exec rake simp_spec:update`; do not edit by hand
 Recommends: rubygem-simp-cli >= 8.0.0, rubygem-simp-cli < 9.0.0
 Recommends: rubygem-simp-cli-doc >= 8.0.0, rubygem-simp-cli-doc < 9.0.0
-Recommends: simp-adapter >= 2.1.1, simp-adapter < 3.0.0
-Recommends: simp-environment-skeleton >= 7.3.1, simp-environment-skeleton < 8.0.0
-Recommends: simp-gpgkeys >= 4.0.0, simp-gpgkeys < 5.0.0
-Recommends: simp-rsync-skeleton >= 7.1.1, simp-rsync-skeleton < 8.0.0
-Recommends: simp-selinux-policy >= 1.1.1, simp-selinux-policy < 2.0.0
+Recommends: simp-adapter >= 2.3.1, simp-adapter < 3.0.0
+Recommends: simp-environment-skeleton >= 8.0.0, simp-environment-skeleton < 9.0.0
+Recommends: simp-gpgkeys >= 4.0.3, simp-gpgkeys < 5.0.0
+Recommends: simp-rsync-skeleton >= 7.1.2, simp-rsync-skeleton < 8.0.0
+Recommends: simp-selinux-policy >= 1.2.0, simp-selinux-policy < 2.0.0
 Recommends: simp-utils >= 6.10.0, simp-utils < 7.0.0
-Recommends: simp-vendored-r10k >= 3.14.2, simp-vendored-r10k < 4.0.0
+Recommends: simp-vendored-r10k >= 5.0.3, simp-vendored-r10k < 6.0.0
+# END GENERATED tooling
 
 # SIMP Extras
 %package extras
@@ -148,33 +217,52 @@ Obsoletes: pupmod-simp-tpm <= 3.5.3
 Obsoletes: pupmod-simp-xinetd <= 4.8.2
 Obsoletes: pupmod-treydock-kdump <= 1.0.0
 
-Requires: simp-adapter >= 2.1.1, simp-adapter < 3.0.0
+# BEGIN GENERATED extras: run `bundle exec rake simp_spec:update`; do not edit by hand
+Requires: simp-adapter >= 2.3.1
+Recommends: simp-adapter < 3.0.0
+Requires: pupmod-ayohrling-local_security_policy >= 2.2.0
+Requires: pupmod-fervid-auditpol >= 1.0.1
+Requires: pupmod-ipcrm-registry_acl >= 0.2.1
+Requires: pupmod-puppet-augeasproviders_shellvar >= 7.0.0
 Requires: pupmod-puppet-authselect >= 2.0.0
 Requires: pupmod-puppet-extlib >= 8.5.0
-Requires: pupmod-puppet-gitlab >= 11.0.0
-Requires: pupmod-puppet-posix_acl >= 3.1.0
-Requires: pupmod-puppet-snmp >= 7.3.0
-Requires: pupmod-puppetlabs-augeas_core >= 1.5.0
-Requires: pupmod-puppetlabs-java >= 11.2.0
+Requires: pupmod-puppet-gitlab >= 11.1.0
+Requires: pupmod-puppet-posix_acl >= 4.0.0
+Requires: pupmod-puppet-snmp >= 8.0.0
+Requires: pupmod-puppet-windows_firewall >= 6.0.0
+Requires: pupmod-puppet-windowsfeature >= 5.0.0
+Requires: pupmod-puppetlabs-acl >= 6.0.0
+Requires: pupmod-puppetlabs-augeas_core >= 2.1.0
+Requires: pupmod-puppetlabs-dism >= 1.3.1
+Requires: pupmod-puppetlabs-java >= 12.2.0
+Requires: pupmod-puppetlabs-mount_core >= 2.1.0
+Requires: pupmod-puppetlabs-powershell >= 6.2.0
+Requires: pupmod-puppetlabs-pwshlib >= 2.1.2
+Requires: pupmod-puppetlabs-registry >= 6.0.0
 Requires: pupmod-puppetlabs-ruby_task_helper >= 1.1.0
 Requires: pupmod-saz-locales >= 5.0.0
+Requires: pupmod-sicura-sicura >= 2.0.4
+Requires: pupmod-sicura-simp_enterprise_el >= 3.4.1
+Requires: pupmod-sicura-simp_enterprise_el_disa >= 3.3.12
+Requires: pupmod-sicura-simp_enterprise_windows_disa >= 3.0.8
+Requires: pupmod-sicura-simp_windows >= 3.0.5
 Requires: pupmod-simp-autofs >= 8.2.0
 Requires: pupmod-simp-dconf >= 3.1.0
 Requires: pupmod-simp-freeradius >= 9.1.2
 Requires: pupmod-simp-gdm >= 8.2.1
 Requires: pupmod-simp-gnome >= 10.1.0
-Requires: pupmod-simp-ima >= 1.1.0
+Requires: pupmod-simp-ima >= 1.2.0
 Requires: pupmod-simp-krb5 >= 8.2.2
 Requires: pupmod-simp-libreswan >= 5.2.1
 Requires: pupmod-simp-libvirt >= 6.1.2
 Requires: pupmod-simp-mate >= 2.1.0
 Requires: pupmod-simp-mozilla >= 6.1.0
-Requires: pupmod-simp-nfs >= 9.0.1
-Requires: pupmod-simp-nm >= 0.4.0
+Requires: pupmod-simp-nfs >= 9.0.2
+Requires: pupmod-simp-nm >= 0.5.0
 Requires: pupmod-simp-oath >= 1.1.0
 Requires: pupmod-simp-openscap >= 7.1.1
-Requires: pupmod-simp-simp_authselect >= 1.1.1
-Requires: pupmod-simp-simp_gitlab >= 1.2.2
+Requires: pupmod-simp-simp_authselect >= 1.1.2
+Requires: pupmod-simp-simp_gitlab >= 1.2.4
 Requires: pupmod-simp-simp_grub >= 2.1.0
 Requires: pupmod-simp-simp_nfs >= 2.1.1
 Requires: pupmod-simp-simp_snmpd >= 3.0.1
@@ -183,6 +271,7 @@ Requires: pupmod-simp-tuned >= 1.1.0
 Requires: pupmod-simp-vnc >= 9.0.1
 Requires: pupmod-simp-vsftpd >= 10.0.1
 Requires: pupmod-simp-x2go >= 1.1.0
+# END GENERATED extras
 
 # The following line ensures the OBE pupmod-electrical-file_concat
 # package is removed when the simp-extras package is upgraded from
@@ -236,7 +325,7 @@ fi
 # Post uninstall stuff
 
 %changelog
-* Sun Dec 06 2026 Steven Pritchard <steve@sicura.us> - 7.0.0-Alpha
+* Sun Dec 06 2026 Steven Pritchard <steve@sicura.us> - 7.0.0~alpha.1-1
 - Updated the list of provided components for SIMP 7.0.0 (EL8/9/10 on
   OpenVox 9), from Puppetfile.pinned and metadata.json
   - Additions:
@@ -244,15 +333,33 @@ fi
       - simp/compliance_engine
       - simp/rngd
     - simp-extras:
+      - ayohrling/local_security_policy
+      - fervid/auditpol
+      - ipcrm/registry_acl
+      - puppet/augeasproviders_shellvar
       - puppet/authselect
       - puppet/extlib
+      - puppet/windows_firewall
+      - puppet/windowsfeature
+      - puppetlabs/acl
       - puppetlabs/augeas_core
+      - puppetlabs/dism
+      - puppetlabs/mount_core
+      - puppetlabs/powershell
+      - puppetlabs/pwshlib
+      - puppetlabs/registry
+      - sicura/sicura
+      - sicura/simp_enterprise_el
+      - sicura/simp_enterprise_el_disa
+      - sicura/simp_enterprise_windows_disa
+      - sicura/simp_windows
       - simp/nm
       - simp/simp_authselect
   - Removals:
     - simp:
       - simp/haveged (deprecated in favor of simp/rngd)
       - simp/ntpd (archived; replaced by puppet/chrony)
+      - simp/compliance_markup (replaced by simp/compliance_engine)
     - simp-extras:
       - puppetlabs/translate
       - treydock/kdump
@@ -261,11 +368,13 @@ fi
       puppet/augeasproviders_*
     - onyxpoint/gpasswd has been replaced by simp/gpasswd
     - trlinkin/nsswitch has been replaced by puppet/nsswitch
-- Updated versions of provided components; each core Requires now spans
-  the pinned version up to the next major version
+- Updated versions of provided components. Each core component is
+  required at its pinned version or later, and recommended below its next
+  major version, so a newer major version of a module can be installed
 - Obsolete pupmod-simp-ntpd, pupmod-puppetlabs-translate and
   pupmod-treydock-kdump so that upgrades remove them
 - Removed the EL7-only Requires branches
+- Removed the recommendation of lsb, which EL9 and EL10 don't ship
 
 * Wed Apr 12 2023 Mike Riddle <mike@sicura.com> - 6.6.0-2
 - Now including perl appropriately in the el 8 rlease
