@@ -36,7 +36,7 @@ mod 'simp-rsync_data',
 
 mod 'simp-adapter',
   :git => 'https://github.com/simp/simp-adapter',
-  :tag => '2.3.0'
+  :tag => '2.3.1'
 
 mod 'simp-environment',
   :git => 'https://github.com/simp/simp-environment-skeleton',
