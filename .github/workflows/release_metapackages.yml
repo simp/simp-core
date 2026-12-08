@@ -1,0 +1,230 @@
+# Build, sign and release the simp and simp-extras metapackages.
+#
+# ------------------------------------------------------------------------------
+#
+# Pushing a SemVer tag (X.Y.Z, or X.Y.Z-alpha.N, -beta.N or -rc.N) releases
+# src/assets/simp/build/simp.spec at that tag:
+#
+# 1. Check the tag against the spec. The spec's Version must be the tag with
+#    its first `-` replaced by `~` (RPM's "sorts before" marker), so
+#    7.0.0~alpha.1 < 7.0.0~rc.1 < 7.0.0, and its Release must be a number
+#    followed by %{?dist}.
+# 2. Check that simp.spec matches Puppetfile.pinned (`rake check:simp_spec`)
+#    and that every pinned component has signed el8, el9 and el10 RPMs, using
+#    simp/packages' repodata_rpms.rb, so a release can't require packages
+#    that don't exist.
+# 3. Build the RPMs for el8, el9 and el10 in the SIMP build containers and
+#    sign them with the SIMP 7 release key.
+# 4. Create the GitHub Release (a pre-release for -alpha/-beta/-rc tags; only
+#    a final release becomes the repository's "Latest") and attach the RPMs.
+#
+# Published files are never replaced. Running the workflow by hand for an
+# existing tag uploads only the files the release is missing; a changed
+# package needs a new tag.
+#
+# GitHub replaces `~` with `.` in release asset names, so
+# simp-7.0.0~alpha.1-1.el10.noarch.rpm is published as
+# simp-7.0.0.alpha.1-1.el10.noarch.rpm. dnf reads the version from the
+# package, not the file name.
+#
+# Secrets:
+#
+#   SIMP_RELEASE_GPG_SIGNING_KEY             GPG signing key's secret key
+#   SIMP_RELEASE_GPG_SIGNING_KEY_ID          Fingerprint of signing key
+#   SIMP_RELEASE_GPG_SIGNING_KEY_PASSPHRASE  Passphrase to use GPG signing key
+#
+# ------------------------------------------------------------------------------
+---
+name: 'RELENG: Release the simp metapackages'
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to (re)build and upload missing files for'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  SPEC: src/assets/simp/build/simp.spec
+
+jobs:
+  check:
+    name: 'Check the tag and the pins'
+    runs-on: ubuntu-26.04
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: 'Check the tag against simp.spec'
+        id: tag
+        run: |
+          if ! [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+            echo "::error ::${TAG} is not X.Y.Z or X.Y.Z-(alpha|beta|rc).N"
+            exit 1
+          fi
+          rpm_version="${TAG/-/\~}"
+
+          spec_version="$(sed -n 's/^Version:[[:space:]]*//p' "$SPEC")"
+          spec_release="$(sed -n 's/^Release:[[:space:]]*//p' "$SPEC")"
+          if [[ "$spec_version" != "$rpm_version" ]]; then
+            echo "::error file=${SPEC}::Version is '${spec_version}'; tag ${TAG} needs '${rpm_version}'"
+            exit 1
+          fi
+          if ! [[ "$spec_release" =~ ^[0-9]+%\{\?dist\}$ ]]; then
+            echo "::error file=${SPEC}::Release is '${spec_release}'; it must be a number followed by %{?dist}"
+            exit 1
+          fi
+
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ "$TAG" == *-* ]]; then
+            echo 'prerelease=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'prerelease=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.4.13
+          bundler-cache: true
+
+      - name: 'Check that simp.spec matches Puppetfile.pinned and metadata.json'
+        run: bundle exec rake check:simp_spec
+
+      - name: 'Check out simp/packages'
+        uses: actions/checkout@v7
+        with:
+          repository: simp/packages
+          path: _packages
+
+      - name: 'Check that every pinned component has signed RPMs'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ruby _packages/.github/scripts/repodata_rpms.rb Puppetfile.pinned el8 el9 el10 > /dev/null
+
+  build:
+    name: 'Build the ${{ matrix.os }} RPMs'
+    needs: check
+    runs-on: ubuntu-26.04
+    strategy:
+      matrix:
+        os: [el8, el9, el10]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+
+      - name: 'Build and sign'
+        id: build
+        uses: simp/github-action-build-and-sign-pkg-single-rpm@v2
+        with:
+          gpg_signing_key: ${{ secrets.SIMP_RELEASE_GPG_SIGNING_KEY }}
+          gpg_signing_key_id: ${{ secrets.SIMP_RELEASE_GPG_SIGNING_KEY_ID }}
+          gpg_signing_key_passphrase: ${{ secrets.SIMP_RELEASE_GPG_SIGNING_KEY_PASSPHRASE }}
+          gpg_digest_algo: 'sha512'
+          gpg_public_key_name: 'RPM-GPG-KEY-SIMP-7'
+          simp_core_ref_for_building_rpms: ${{ needs.check.outputs.sha }}
+          simp_builder_docker_image: 'ghcr.io/simp/simp-${{ matrix.os }}-build:latest'
+          path_to_build: ${{ github.workspace }}/src/assets/simp
+          verbose: 'no'
+
+      - name: 'Collect the RPMs'
+        env:
+          RPM_FILES: ${{ steps.build.outputs.rpm_file_paths }}
+          KEY_FILE: ${{ steps.build.outputs.rpm_gpg_file }}
+        run: |
+          mkdir _rpms
+          while read -r f; do
+            [[ -n "$f" ]] && cp -- "$f" _rpms/
+          done <<< "$RPM_FILES"
+          cp -- "$KEY_FILE" _rpms/
+          ls -l _rpms
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rpms-${{ matrix.os }}
+          path: _rpms/
+          if-no-files-found: error
+
+  publish:
+    name: 'Release ${{ inputs.tag || github.ref_name }}'
+    needs: [check, build]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: rpms-*
+          path: _rpms
+
+      - name: 'Create the release and attach the RPMs'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          # Every OS signs with the same key; attach the key from one of them.
+          files=(_rpms/*/*.rpm)
+          key="$(find _rpms -name 'RPM-GPG-KEY-SIMP-7.pub.asc' -print -quit)"
+          files+=("$key")
+
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            {
+              echo "The \`simp\` and \`simp-extras\` metapackages for EL8, EL9 and EL10, signed with RPM-GPG-KEY-SIMP-7."
+              echo
+              echo '## Changes'
+              echo
+              # The newest %changelog entry, without its header line
+              awk '/^%changelog/ { c = 1; next } c && /^\* / { n++; next } n == 1 && /^$/ { exit } n == 1' "$SPEC"
+            } > _notes.md
+
+            flags=(--verify-tag --title "SIMP ${TAG}" --notes-file _notes.md)
+            if [[ "$PRERELEASE" == 'true' ]]; then
+              flags+=(--prerelease --latest=false)
+            else
+              flags+=(--latest)
+            fi
+            gh release create "$TAG" "${flags[@]}"
+          fi
+
+          existing="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+          for f in "${files[@]}"; do
+            name="$(basename "$f")"
+            # GitHub stores `~` in asset names as `.`
+            if grep -qxF "${name//\~/.}" <<< "$existing"; then
+              echo "::warning ::${name} is already attached to ${TAG}; not replacing it"
+              continue
+            fi
+            gh release upload "$TAG" "$f"
+          done
+
+          existing="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+          missing=0
+          for f in "${files[@]}"; do
+            name="$(basename "$f")"
+            if ! grep -qxF "${name//\~/.}" <<< "$existing"; then
+              echo "::error ::${name} is not attached to ${TAG}"
+              missing=1
+            fi
+          done
+          exit "$missing"

@@ -1,13 +1,12 @@
 Summary: SIMP Full Install
 Name: simp
-Version: 7.0.0
-Release: Alpha%{?dist}%{?snapshot_release}
+Version: 7.0.0~alpha.1
+Release: 1%{?dist}
 License: Apache License, Version 2.0
 Group: Applications/System
 
 Buildroot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot
 Buildarch: noarch
-Recommends: lsb
 Recommends: httpd >= 2.2
 
 # These 2 lines are required for upgrades from simp-6.1.0 to simp-6.2+.
@@ -326,7 +325,7 @@ fi
 # Post uninstall stuff
 
 %changelog
-* Sun Dec 06 2026 Steven Pritchard <steve@sicura.us> - 7.0.0-Alpha
+* Sun Dec 06 2026 Steven Pritchard <steve@sicura.us> - 7.0.0~alpha.1-1
 - Updated the list of provided components for SIMP 7.0.0 (EL8/9/10 on
   OpenVox 9), from Puppetfile.pinned and metadata.json
   - Additions:
@@ -375,6 +374,7 @@ fi
 - Obsolete pupmod-simp-ntpd, pupmod-puppetlabs-translate and
   pupmod-treydock-kdump so that upgrades remove them
 - Removed the EL7-only Requires branches
+- Removed the recommendation of lsb, which EL9 and EL10 don't ship
 
 * Wed Apr 12 2023 Mike Riddle <mike@sicura.com> - 6.6.0-2
 - Now including perl appropriately in the el 8 rlease
