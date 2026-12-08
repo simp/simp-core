@@ -1,5 +1,7 @@
 .*.sw?
 .bundle/
+vendor/
+.vendor/
 .dev_gpgkeys
 .r10k_cache/
 .tmp/
