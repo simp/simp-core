@@ -166,13 +166,13 @@ Recommends: pupmod-simp-vox_selinux < 7.0.0
 # BEGIN GENERATED tooling: run `bundle exec rake simp_spec:update`; do not edit by hand
 Recommends: rubygem-simp-cli >= 8.0.0, rubygem-simp-cli < 9.0.0
 Recommends: rubygem-simp-cli-doc >= 8.0.0, rubygem-simp-cli-doc < 9.0.0
-Recommends: simp-adapter >= 2.1.1, simp-adapter < 3.0.0
-Recommends: simp-environment-skeleton >= 7.3.1, simp-environment-skeleton < 8.0.0
-Recommends: simp-gpgkeys >= 4.0.2, simp-gpgkeys < 5.0.0
-Recommends: simp-rsync-skeleton >= 7.1.1, simp-rsync-skeleton < 8.0.0
-Recommends: simp-selinux-policy >= 1.1.1, simp-selinux-policy < 2.0.0
+Recommends: simp-adapter >= 2.3.0, simp-adapter < 3.0.0
+Recommends: simp-environment-skeleton >= 8.0.0, simp-environment-skeleton < 9.0.0
+Recommends: simp-gpgkeys >= 4.0.3, simp-gpgkeys < 5.0.0
+Recommends: simp-rsync-skeleton >= 7.1.2, simp-rsync-skeleton < 8.0.0
+Recommends: simp-selinux-policy >= 1.2.0, simp-selinux-policy < 2.0.0
 Recommends: simp-utils >= 6.10.0, simp-utils < 7.0.0
-Recommends: simp-vendored-r10k >= 3.14.2, simp-vendored-r10k < 4.0.0
+Recommends: simp-vendored-r10k >= 5.0.3, simp-vendored-r10k < 6.0.0
 # END GENERATED tooling
 
 # SIMP Extras
@@ -219,7 +219,7 @@ Obsoletes: pupmod-simp-xinetd <= 4.8.2
 Obsoletes: pupmod-treydock-kdump <= 1.0.0
 
 # BEGIN GENERATED extras: run `bundle exec rake simp_spec:update`; do not edit by hand
-Requires: simp-adapter >= 2.1.1
+Requires: simp-adapter >= 2.3.0
 Recommends: simp-adapter < 3.0.0
 Requires: pupmod-ayohrling-local_security_policy >= 2.2.0
 Requires: pupmod-fervid-auditpol >= 1.0.1

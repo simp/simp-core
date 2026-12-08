@@ -54,8 +54,6 @@ module SimpSpecRequires
     'ayohrling-local_security_policy' => { ref: 'f8d90f51fb647ed09c7330152e86ad9fec9c95a9', version: '2.2.0' },
     # Upstream never tagged a release; this commit is the Forge 1.0.1 release
     'fervid-auditpol' => { ref: '478c51d2f2eee6cadc5dc78a1fa8353e59ab88f1', version: '1.0.1' },
-    # Pinned to a commit until 0.4.0 is tagged
-    'simp-nm' => { ref: '485b7b3ce4cf35bba0f2c62188c50c364405db80', version: '0.4.0' },
   }.freeze
 
   # Puppetfile `mod` options that the generator understands
