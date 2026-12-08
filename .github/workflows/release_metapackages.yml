@@ -58,6 +58,9 @@ concurrency:
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
   SPEC: src/assets/simp/build/simp.spec
+  # simp-core's Rakefile loads simp-rake-helpers, which queries simp.spec
+  # with rpm and needs a dist to do it.
+  SIMP_RPM_dist: .el8
 
 jobs:
   check:
@@ -102,6 +105,11 @@ jobs:
         with:
           ruby-version: 3.4.13
           bundler-cache: true
+
+      - name: 'Install rpm'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
 
       - name: 'Check that simp.spec matches Puppetfile.pinned and metadata.json'
         run: bundle exec rake check:simp_spec
