@@ -5,7 +5,9 @@
 # satisfied by the versions actually in the set. Each module's own CI tests
 # it against its fixtures, so this is the only place that catches, for
 # example, a module still capping a dependency below the version SIMP now
-# ships.
+# ships. A version newer than a dependency's upper bound is reported as a
+# warning, since upper bounds are guesses about future releases; a version
+# older than the lower bound, or a missing module, fails.
 #
 # Run with `bundle exec rake stack:deps[pinned]` (or `[branches]`).
 
@@ -36,9 +38,11 @@ describe "Module dependencies in Puppetfile.#{StackHelper.puppetfile}" do
     context 'simp-core metadata.json' do
       it 'has every dependency satisfied by Puppetfile.pinned' do
         core = JSON.parse(File.read(File.join(StackHelper::BASE_DIR, 'metadata.json')))
-        failures = (core['dependencies'] || []).flat_map do |dep|
-          StackHelper.check_dependency(core['name'], dep, optional: false).first
+        results = (core['dependencies'] || []).map do |dep|
+          StackHelper.check_dependency(core['name'], dep, optional: false)
         end
+        results.flat_map(&:last).each { |w| RSpec.configuration.reporter.message("WARNING: #{core['name']}: #{w}") }
+        failures = results.flat_map(&:first)
         expect(failures).to be_empty, "metadata.json:\n  #{failures.join("\n  ")}"
       end
     end

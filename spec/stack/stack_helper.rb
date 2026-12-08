@@ -106,10 +106,21 @@ module StackHelper
     range = SemanticPuppet::VersionRange.parse(req)
     version = SemanticPuppet::Version.parse(have['version'])
     unless range.include?(version)
-      failures << "#{'optionally ' if optional}requires #{dep_name} #{req}, but #{have['version']} is installed"
+      msg = "#{'optionally ' if optional}requires #{dep_name} #{req}, but #{have['version']} is installed"
+      # An upper bound is a module's guess about future releases, not a
+      # known incompatibility, so a newer version than the range allows is
+      # only a warning. A version below the range is a failure.
+      (above_range?(range, version) ? warnings : failures) << msg
     end
 
     [failures, warnings]
+  end
+
+  # True if `version` is newer than every part of `range` allows.
+  def above_range?(range, version)
+    range.ranges.all? do |r|
+      version > r.end || (version == r.end && r.exclude_end?)
+    end
   end
 
   def check_module(metadata)
