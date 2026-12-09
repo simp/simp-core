@@ -72,6 +72,27 @@ openvox:
   - name: openvoxdb
   - name: openvoxdb-termini
 
+# The published SIMP packages. 'unstable' is the only channel so far.
+#
+# 'simp' and 'simp-extras' pull in every Puppet module through 'Requires'.
+# The rest are named here because 'simp' and 'rubygem-simp-cli' only
+# 'Recommends' them, and the mirror follows 'Requires' alone.
+SIMP:
+  url: https://packages.simp-project.com/unstable/el9/
+  rpms:
+  - name: simp
+  - name: simp-extras
+  - name: rubygem-simp-cli
+  - name: rubygem-simp-cli-doc
+  - name: rubygem-simp-cli-highline
+  - name: simp-adapter
+  - name: simp-environment-skeleton
+  - name: simp-gpgkeys
+  - name: simp-rsync-skeleton
+  - name: simp-selinux-policy
+  - name: simp-utils
+  - name: simp-vendored-r10k
+
 BaseOS:
   url: file:///allowed_imports/RHEL-9-8-0-BaseOS-x86_64/BaseOS
   pulp_remote_options: # example of pulp_remote_options
