@@ -121,9 +121,9 @@ Requires: pupmod-simp-rsync >= 8.2.1
 Recommends: pupmod-simp-rsync < 9.0.0
 Requires: pupmod-simp-rsyslog >= 11.0.1
 Recommends: pupmod-simp-rsyslog < 12.0.0
-Requires: pupmod-simp-selinux >= 4.1.0
-Recommends: pupmod-simp-selinux < 5.0.0
-Requires: pupmod-simp-simp >= 12.0.1
+Requires: pupmod-simp-selinux >= 5.0.0
+Recommends: pupmod-simp-selinux < 6.0.0
+Requires: pupmod-simp-simp >= 12.1.0
 Recommends: pupmod-simp-simp < 13.0.0
 Requires: pupmod-simp-simp_apache >= 9.2.1
 Recommends: pupmod-simp-simp_apache < 10.0.0
