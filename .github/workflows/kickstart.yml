@@ -70,7 +70,18 @@ jobs:
           - version: '8'
             role: client
             firmware: bios
-          # diskdetect.sh's simp_disk_crypt option
+          # diskdetect.sh's simp_disk_crypt option.  EL8 boots BIOS for the
+          # reason above.
+          - version: '8'
+            role: client
+            disk: encrypted
+            firmware: bios
+            fips: true
+          - version: '9'
+            role: client
+            disk: encrypted
+            firmware: uefi
+            fips: true
           - version: '10'
             role: client
             disk: encrypted

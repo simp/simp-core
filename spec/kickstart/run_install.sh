@@ -212,7 +212,7 @@ done
 if [ "$booted" = yes ]; then
   if [ -n "$crypt" ]; then
     # Wait for the bootstrap stand-in's report (see below).
-    for _ in $(seq 1 36); do
+    for _ in $(seq 1 84); do
       grep -q 'simp-ks-report: end' "${consoledir}/ttyS1.log" 2>/dev/null && break
       sleep 5
     done
@@ -267,6 +267,19 @@ if [ -n "$crypt" ]; then
   sed -n 's/\r$//; s/^.*simp-ks-report: //p' "${outdir}/boot-ttyS1.log" > "${outdir}/inspect.txt"
   check 'the host reported on itself' '^end$'
   check 'SELinux is enforcing on the running host' '^selinux_mode=Enforcing'
+  # One entry for the volume, with the key file, and without 'discard'.
+  check 'crypttab has one entry' '^1$' <(grep -c '^crypttab=' "${outdir}/inspect.txt")
+  check 'crypttab unlocks the disk with the key file' \
+    '^crypttab=[^[:space:]]+[[:space:]]+UUID=[^[:space:]]+[[:space:]]+/etc/\.cryptcreds[[:space:]]+[^[:space:]]+$'
+  check 'crypttab does not set discard' '^0$' \
+    <(grep -cE '^crypttab=.*[[:space:],]discard(,|$)' "${outdir}/inspect.txt")
+  # kdump's dump target is on the encrypted disk.  From EL9 on, kdump needs an
+  # option that the installer sets in crypttab to start (see simp-core#1040).
+  if [ "$version" != 8 ]; then
+    check 'crypttab keeps the link-volume-key option' \
+      '^crypttab=.*[[:space:],]link-volume-key=[^[:space:],]+(,|$)'
+  fi
+  check 'kdump.service did not fail' '^kdump=[^/]*/(active|inactive)$'
   if [ "$fips" = 1 ]; then
     check 'the kernel runs in FIPS mode' '^fips_enabled=1'
   fi
