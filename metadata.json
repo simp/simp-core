@@ -216,11 +216,11 @@
     },
     {
       "name": "simp/crypto_policy",
-      "version_requirement": ">= 3.2.2 < 4.0.0"
+      "version_requirement": ">= 4.0.0 < 5.0.0"
     },
     {
       "name": "simp/ds389",
-      "version_requirement": ">= 2.1.0 < 3.0.0"
+      "version_requirement": ">= 2.1.2 < 3.0.0"
     },
     {
       "name": "simp/fips",
@@ -248,11 +248,11 @@
     },
     {
       "name": "simp/selinux",
-      "version_requirement": ">= 4.1.0 < 5.0.0"
+      "version_requirement": ">= 5.0.0 < 6.0.0"
     },
     {
       "name": "simp/simp",
-      "version_requirement": ">= 12.0.0 < 13.0.0"
+      "version_requirement": ">= 12.1.0 < 13.0.0"
     },
     {
       "name": "simp/simp_firewalld",

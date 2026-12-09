@@ -108,28 +108,25 @@
   :obsoletes:
     'pupmod-aboe-chrony': '0.3.1-0'
 
+# simp/ds389 lists puppet/selinux as an optional dependency, an alternative
+# source of selinux_port. SIMP ships simp/vox_selinux instead.
 'ds389':
-  :requires:
-    # exclude pupmod-puppet-selinux
-    - 'pupmod-puppetlabs-stdlib'
-    - 'pupmod-simp-pki'
-    - 'pupmod-simp-selinux'
-    - 'pupmod-simp-simplib'
-    - 'pupmod-simp-vox_selinux'
+  :ignores:
+    - 'pupmod-puppet-selinux'
 
 # Vox Pupuli has assumed ownership of the gitlab project
 'gitlab':
   :obsoletes:
     'pupmod-vshn-gitlab': '1.13.3-2016.1'
-  :requires:
-    # exclude pupmod-puppetlabs-apt
-    - 'pupmod-puppetlabs-stdlib'
+  :ignores:
+    # Debian-only
+    - 'pupmod-puppetlabs-apt'
 
 'java':
-  :requires:
-    # Exclude the problematic puppet-archive module.
-    # ('puppet generate types' fails with puppet-archive).
-    - 'pupmod-puppetlabs-stdlib'
+  :ignores:
+    # Only java::sap (SAP JVM downloads) uses it, and SIMP doesn't ship it.
+    # ('puppet generate types' also failed with puppet-archive.)
+    - 'pupmod-puppet-archive'
 
 # simp/haveged is deprecated in favor of rngd and is no longer part of the
 # release, but these modules still list it as an optional dependency.
@@ -170,20 +167,21 @@
   :release: '2'
 
 'motd':
-  :requires:
-    # exclude pupmod-puppetlabs-registry
-    - 'pupmod-puppetlabs-stdlib'
+  :ignores:
+    # Windows-only
+    - 'pupmod-puppetlabs-registry'
 
 # Vox Pupuli has assumed ownership of the nsswitch project
 'nsswitch':
   :obsoletes:
     'pupmod-trlinkin-nsswitch': '2.3.0-1'
 
+# Release 2 adds the puppet/systemd Requires that release 1 left out
 'postgresql':
-  :requires:
-    # exclude pupmod-puppetlabs-apt
-    - 'pupmod-puppetlabs-stdlib'
-    - 'pupmod-puppetlabs-concat'
+  :release: '2'
+  :ignores:
+    # Debian-only
+    - 'pupmod-puppetlabs-apt'
 
 'puppetdb':
   :ignores:
