@@ -69,13 +69,13 @@ Requires: pupmod-saz-timezone >= 7.0.0
 Recommends: pupmod-saz-timezone < 8.0.0
 Requires: pupmod-simp-acpid >= 2.1.0
 Recommends: pupmod-simp-acpid < 3.0.0
-Requires: pupmod-simp-aide >= 9.1.3
+Requires: pupmod-simp-aide >= 9.1.4
 Recommends: pupmod-simp-aide < 10.0.0
 Requires: pupmod-simp-at >= 2.1.0
 Recommends: pupmod-simp-at < 3.0.0
 Requires: pupmod-simp-auditd >= 11.4.1
 Recommends: pupmod-simp-auditd < 12.0.0
-Requires: pupmod-simp-clamav >= 7.2.0
+Requires: pupmod-simp-clamav >= 7.2.1
 Recommends: pupmod-simp-clamav < 8.0.0
 Requires: pupmod-simp-compliance_engine >= 2.0.0
 Recommends: pupmod-simp-compliance_engine < 3.0.0
@@ -85,7 +85,7 @@ Requires: pupmod-simp-crypto_policy >= 4.0.0
 Recommends: pupmod-simp-crypto_policy < 5.0.0
 Requires: pupmod-simp-deferred_resources >= 1.1.0
 Recommends: pupmod-simp-deferred_resources < 2.0.0
-Requires: pupmod-simp-dhcp >= 8.1.2
+Requires: pupmod-simp-dhcp >= 8.1.3
 Recommends: pupmod-simp-dhcp < 9.0.0
 Requires: pupmod-simp-ds389 >= 2.1.2
 Recommends: pupmod-simp-ds389 < 3.0.0
@@ -125,7 +125,7 @@ Requires: pupmod-simp-selinux >= 5.0.0
 Recommends: pupmod-simp-selinux < 6.0.0
 Requires: pupmod-simp-simp >= 12.1.0
 Recommends: pupmod-simp-simp < 13.0.0
-Requires: pupmod-simp-simp_apache >= 9.2.1
+Requires: pupmod-simp-simp_apache >= 9.2.2
 Recommends: pupmod-simp-simp_apache < 10.0.0
 Requires: pupmod-simp-simp_banners >= 1.1.0
 Recommends: pupmod-simp-simp_banners < 2.0.0
