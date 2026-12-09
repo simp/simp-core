@@ -1,6 +1,6 @@
 Summary: SIMP Full Install
 Name: simp
-Version: 7.0.0~alpha.1
+Version: 7.0.0~alpha.2
 Release: 1%{?dist}
 License: Apache License, Version 2.0
 Group: Applications/System
@@ -325,6 +325,16 @@ fi
 # Post uninstall stuff
 
 %changelog
+* Wed Dec 09 2026 Steven Pritchard <steve@sicura.us> - 7.0.0~alpha.2-1
+- Updated the component versions from Puppetfile.pinned and metadata.json
+  - simp-gpgkeys 5.0.0: replaces the PostgreSQL 9.4 key with the current
+    PGDG key, and drops the Puppet keys in favor of the OpenVox key
+  - simp/simp 13.0.0: the local SIMP repositories use the OpenVox and
+    current PGDG keys
+  - simp/crypto_policy 4.0.0, simp/selinux 5.0.0
+  - simp/aide 9.1.4, simp/clamav 7.2.1, simp/dhcp 8.1.3, simp/ds389 2.1.2,
+    simp/fips 2.1.1, simp/simp_apache 9.2.2, simp/simplib 7.2.4
+
 * Sun Dec 06 2026 Steven Pritchard <steve@sicura.us> - 7.0.0~alpha.1-1
 - Updated the list of provided components for SIMP 7.0.0 (EL8/9/10 on
   OpenVox 9), from Puppetfile.pinned and metadata.json
