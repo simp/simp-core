@@ -1,0 +1,69 @@
+---
+# Check that the images published by containers.yml are current.
+#
+# A scheduled Containers run that fails to start runs no jobs, so it cannot
+# report its own failure and the published images silently go stale.  This
+# looks at the images themselves once a day, and opens an issue when one of
+# them is more than 8 days old or cannot be read.
+#
+# It is itself a scheduled workflow, so it cannot report a day on which
+# GitHub runs no scheduled workflows at all.
+name: Containers check
+
+on:
+  schedule:
+    # Daily, 12:43 UTC
+    - cron: '43 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Published images are current
+    # Forks do not publish the images.
+    if: github.repository == 'simp/simp-core'
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE_TITLE: The published container images are out of date
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the age of each image
+        id: check
+        # `shell: bash` sets pipefail, so a failed check is not hidden by tee.
+        shell: bash
+        run: |
+          # The images that containers.yml publishes
+          mapfile -t images < <(
+            sed -n "s|^ *image_name: \(simp-.*\)$|ghcr.io/${GITHUB_REPOSITORY_OWNER}/\1:latest|p" \
+              .github/workflows/containers.yml
+          )
+          if [ "${#images[@]}" -eq 0 ]; then
+            echo 'No images were found in containers.yml'
+            exit 1
+          fi
+          .github/scripts/check_container_images.sh 8 "${images[@]}" | tee "$RUNNER_TEMP/result.txt"
+      - name: Open an issue
+        if: ${{ failure() && steps.check.outcome == 'failure' }}
+        run: |
+          open="$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number --jq 'length')"
+          if [ "$open" != '0' ]; then
+            echo 'An issue is already open.'
+            exit 0
+          fi
+          {
+            echo 'The weekly `Containers` workflow has not published current images:'
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/result.txt"
+            echo '```'
+            echo
+            echo 'Run the `Containers` workflow by hand to publish them, and close this issue once it succeeds.'
+            echo
+            echo "Reported by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/issue.md"

@@ -58,5 +58,10 @@ The default for this argument is `3.2`:
 ## Pushing
 
 Images are published to the GitHub Container Registry (`ghcr.io`). If you build
-with `buildah`, push using `podman push --format=docker ...`. CI publishing is
-handled by `.github/workflows/build_containers.yml`.
+with `buildah`, push using `podman push --format=docker ...`.
+
+CI publishes all of the images every week, and whenever the Dockerfiles change
+on `master`, with `.github/workflows/containers.yml`. A single image can be
+published by hand with `.github/workflows/build_containers.yml`.
+`.github/workflows/containers_check.yml` checks the published images daily and
+opens an issue when one is more than 8 days old.
