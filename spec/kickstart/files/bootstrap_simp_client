@@ -24,14 +24,18 @@ report() {
   sed -n 's/^[^#]/crypttab=&/p' /etc/crypttab 2>/dev/null
 } 2>&1 | report
 
-# kdump.service can still be starting this early in the boot.
+# kdump.service can still be starting, or waiting to start, this early in the
+# boot.  A unit that is waiting to start is 'inactive', and has a job.
 for _ in $(seq 1 36); do
-  [ "$(systemctl is-active kdump.service 2>/dev/null)" = 'activating' ] || break
+  [ "$(systemctl is-active kdump.service 2>/dev/null)" = 'activating' ] ||
+    systemctl list-jobs --no-legend 2>/dev/null | grep -q '[[:space:]]kdump\.service[[:space:]]' ||
+    break
   sleep 5
 done
 
 {
   echo "kdump=$(systemctl is-enabled kdump.service 2>/dev/null)/$(systemctl is-active kdump.service 2>/dev/null)"
+  # For information: units can still fail after this point of the boot.
   echo "failed_units=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ' | sed 's/ $//')"
   echo 'end'
 } 2>&1 | report
