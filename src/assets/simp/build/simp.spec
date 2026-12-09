@@ -123,8 +123,8 @@ Requires: pupmod-simp-rsyslog >= 11.0.1
 Recommends: pupmod-simp-rsyslog < 12.0.0
 Requires: pupmod-simp-selinux >= 5.0.0
 Recommends: pupmod-simp-selinux < 6.0.0
-Requires: pupmod-simp-simp >= 12.1.0
-Recommends: pupmod-simp-simp < 13.0.0
+Requires: pupmod-simp-simp >= 13.0.0
+Recommends: pupmod-simp-simp < 14.0.0
 Requires: pupmod-simp-simp_apache >= 9.2.2
 Recommends: pupmod-simp-simp_apache < 10.0.0
 Requires: pupmod-simp-simp_banners >= 1.1.0
@@ -167,7 +167,7 @@ Recommends: rubygem-simp-cli >= 8.0.0, rubygem-simp-cli < 9.0.0
 Recommends: rubygem-simp-cli-doc >= 8.0.0, rubygem-simp-cli-doc < 9.0.0
 Recommends: simp-adapter >= 2.3.1, simp-adapter < 3.0.0
 Recommends: simp-environment-skeleton >= 8.0.0, simp-environment-skeleton < 9.0.0
-Recommends: simp-gpgkeys >= 4.0.3, simp-gpgkeys < 5.0.0
+Recommends: simp-gpgkeys >= 5.0.0, simp-gpgkeys < 6.0.0
 Recommends: simp-rsync-skeleton >= 7.1.2, simp-rsync-skeleton < 8.0.0
 Recommends: simp-selinux-policy >= 1.2.0, simp-selinux-policy < 2.0.0
 Recommends: simp-utils >= 6.10.0, simp-utils < 7.0.0

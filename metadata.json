@@ -252,7 +252,7 @@
     },
     {
       "name": "simp/simp",
-      "version_requirement": ">= 12.1.0 < 13.0.0"
+      "version_requirement": ">= 13.0.0 < 14.0.0"
     },
     {
       "name": "simp/simp_firewalld",
