@@ -206,7 +206,7 @@ mod 'simp-dhcp',
 
 mod 'simp-ds389',
   :git => 'https://github.com/simp/pupmod-simp-ds389',
-  :tag => '2.1.1'
+  :tag => '2.1.2'
 
 mod 'simp-fips',
   :git => 'https://github.com/simp/pupmod-simp-fips',

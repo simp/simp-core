@@ -87,7 +87,7 @@ Requires: pupmod-simp-deferred_resources >= 1.1.0
 Recommends: pupmod-simp-deferred_resources < 2.0.0
 Requires: pupmod-simp-dhcp >= 8.1.2
 Recommends: pupmod-simp-dhcp < 9.0.0
-Requires: pupmod-simp-ds389 >= 2.1.1
+Requires: pupmod-simp-ds389 >= 2.1.2
 Recommends: pupmod-simp-ds389 < 3.0.0
 Requires: pupmod-simp-fips >= 2.1.1
 Recommends: pupmod-simp-fips < 3.0.0
