@@ -32,7 +32,7 @@ mod 'rubygem-rubygem_simp_cli',
 
 mod 'simp-rsync_data',
   :git => 'https://github.com/simp/simp-rsync-skeleton',
-  :tag => '7.1.2'
+  :tag => '7.2.0'
 
 mod 'simp-adapter',
   :git => 'https://github.com/simp/simp-adapter',
@@ -382,7 +382,7 @@ mod 'simp-simp_snmpd',
 
 mod 'simp-ssh',
   :git => 'https://github.com/simp/pupmod-simp-ssh',
-  :tag => '11.0.2'
+  :tag => '11.0.3'
 
 mod 'simp-sssd',
   :git => 'https://github.com/simp/pupmod-simp-sssd',
