@@ -194,8 +194,6 @@ BaseOS:
   - name: quota-rpc
   - name: readline
   - name: readline-devel
-  - name: redhat-release       # in AppStream in CentOS 8Stream
-  - name: redhat-release-eula  # in AppStream in CentOS 8Stream
   - name: rng-tools
   - name: rpm
   - name: rpm-apidocs
