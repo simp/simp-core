@@ -115,7 +115,7 @@ Requires: pupmod-simp-pupmod >= 13.1.2
 Recommends: pupmod-simp-pupmod < 14.0.0
 Requires: pupmod-simp-resolv >= 1.1.0
 Recommends: pupmod-simp-resolv < 2.0.0
-Requires: pupmod-simp-rngd >= 0.2.0
+Requires: pupmod-simp-rngd >= 0.3.0
 Recommends: pupmod-simp-rngd < 1.0.0
 Requires: pupmod-simp-rsync >= 8.2.1
 Recommends: pupmod-simp-rsync < 9.0.0

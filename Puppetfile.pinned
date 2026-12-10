@@ -310,7 +310,7 @@ mod 'simp-resolv',
 
 mod 'simp-rngd',
   :git => 'https://github.com/simp/pupmod-simp-rngd',
-  :tag => '0.2.0'
+  :tag => '0.3.0'
 
 mod 'simp-rsync',
   :git => 'https://github.com/simp/pupmod-simp-rsync',
