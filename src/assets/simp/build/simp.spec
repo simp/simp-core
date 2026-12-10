@@ -141,7 +141,7 @@ Requires: pupmod-simp-simpkv >= 1.1.0
 Recommends: pupmod-simp-simpkv < 2.0.0
 Requires: pupmod-simp-simplib >= 7.2.4
 Recommends: pupmod-simp-simplib < 8.0.0
-Requires: pupmod-simp-ssh >= 11.0.2
+Requires: pupmod-simp-ssh >= 11.0.3
 Recommends: pupmod-simp-ssh < 12.0.0
 Requires: pupmod-simp-sssd >= 11.2.0
 Recommends: pupmod-simp-sssd < 12.0.0
