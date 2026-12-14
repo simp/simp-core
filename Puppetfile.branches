@@ -331,10 +331,6 @@ mod 'simp-simp_apache',
   :git => 'https://github.com/simp/pupmod-simp-simp_apache',
   :branch => 'master'
 
-mod 'simp-simp_authselect',
-  :git => 'https://github.com/simp/pupmod-simp-simp_authselect',
-  :branch => 'master'
-
 mod 'simp-simp_banners',
   :git => 'https://github.com/simp/pupmod-simp-simp_banners',
   :branch => 'master'

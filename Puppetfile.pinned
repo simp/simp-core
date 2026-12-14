@@ -340,10 +340,6 @@ mod 'simp-simp_apache',
   :git => 'https://github.com/simp/pupmod-simp-simp_apache',
   :tag => '9.2.2'
 
-mod 'simp-simp_authselect',
-  :git => 'https://github.com/simp/pupmod-simp-simp_authselect',
-  :tag => '1.1.2'
-
 mod 'simp-simp_banners',
   :git => 'https://github.com/simp/pupmod-simp-simp_banners',
   :tag => '1.1.0'
