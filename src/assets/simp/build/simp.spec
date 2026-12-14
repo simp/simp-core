@@ -261,7 +261,6 @@ Requires: pupmod-simp-nfs >= 9.0.2
 Requires: pupmod-simp-nm >= 0.5.0
 Requires: pupmod-simp-oath >= 1.1.0
 Requires: pupmod-simp-openscap >= 7.1.1
-Requires: pupmod-simp-simp_authselect >= 1.1.2
 Requires: pupmod-simp-simp_gitlab >= 1.2.4
 Requires: pupmod-simp-simp_grub >= 2.1.0
 Requires: pupmod-simp-simp_nfs >= 2.1.1
