@@ -1,0 +1,18 @@
+# Shell code for the %pre and '%post --nochroot' sections of auto.cfg and
+# min.cfg, pulled in with %include. SOURCE is the path the install media is
+# read from.
+SOURCE="${SOURCE:-/mnt/source}"
+
+# repodetect.sh and the %post scripts read the install media from $SOURCE,
+# as with other install media, so bind the ISO there. A section that reads
+# it runs this again in case the bind is gone; the BaseOS test skips the
+# mount when it is still there, so the mounts never stack. This only binds
+# when the installer sees the media as /dev/cdrom.
+if [ -b /dev/cdrom ]; then
+  if [ ! -d "$SOURCE" ]; then
+    mkdir "$SOURCE"
+  fi
+  if [ ! -d "$SOURCE/BaseOS" ]; then
+    mount --bind /mnt/install/repo "$SOURCE"
+  fi
+fi

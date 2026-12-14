@@ -12,11 +12,13 @@
 #   version.
 # - Checks that EL8's and EL9's diskdetect.sh and repodetect.sh are symlinks
 #   to EL10's, since they support all of them.
-# - Validates each ISO kickstart (ks/dvd/*.cfg) with ksvalidator, with its
-#   ISO-only %include files inlined (each must exist), checks that it runs
-#   repodetect.sh for its EL version, and checks the shell syntax of its
-#   shell sections (%pre, %pre-install, %post, %onerror, %traceback) with
-#   `bash -n`.
+# - Validates each ISO kickstart (ks/dvd/*.cfg) with ksvalidator -i, which
+#   reads its ISO-only %include files (each must exist), checks that it runs
+#   repodetect.sh for its EL version, and checks the shell syntax of each
+#   shell script (%pre, %pre-install, %post, %onerror, %traceback), as
+#   pykickstart builds it from the includes, with `bash -n`.
+# - Checks that EL8's and EL9's shared ISO include files are symlinks to
+#   EL10's.
 # - Runs ShellCheck on the helper scripts, if it's installed.
 
 set -euo pipefail
@@ -99,107 +101,102 @@ for version in "${versions[@]}"; do
   done
 done
 
+# ksvalidator runs in a Python with pykickstart; use it to list the scripts.
+read -r -a kspython < <(sed -n '1s/^#![[:space:]]*//p' "$(command -v "$ksvalidator")")
+
 # The ISO kickstarts %include files from /mnt/install/repo, which only exists
-# on the ISO, so inline them, and record in ks.map where each line of ks.cfg
-# came from. The /tmp includes are written by %pre at install time;
-# ksvalidator skips them without -i.
-# where N: the file and line that line N of ks.cfg came from
-where() { echo "${map[$1 - 1]:-?}"; }
-iso_include='^[[:space:]]*%include[[:space:]]+/mnt/install/repo/ks/dvd/([^[:space:]]+)[[:space:]]*$'
+# on the ISO. Check them as pykickstart reads them, which isn't the same as
+# pasting each file in: a copy of dvd/ has its ISO paths pointed at the copy,
+# and the /tmp files %pre writes are empty stand-ins. pykickstart drops an
+# include's leading comment lines, and its first code line must have
+# balanced quotes, since the parser shlex-splits it to look for %include.
 for version in "${versions[@]}"; do
   dvd="$(ks_dir "$version")/dvd"
   [ -d "$dvd" ] || continue
-  for cfg in "$dvd"/*.cfg; do
-    src="dvd/$(basename "$cfg")"
-    name="EL${version}/${src}"
-    : > "${tmp}/ks.cfg"
-    : > "${tmp}/ks.map"
-    lineno=0
-    while IFS= read -r line || [ -n "$line" ]; do
-      lineno=$((lineno + 1))
-      if [[ $line =~ $iso_include ]]; then
-        inc="${BASH_REMATCH[1]}"
-        if [ -f "${dvd}/${inc}" ]; then
-          awk -v f="dvd/${inc}" -v m="${tmp}/ks.map" \
-            '{ print; print f ":" NR >> m }' "${dvd}/${inc}" >> "${tmp}/ks.cfg"
-        else
-          echo "FAIL: ${name}:${lineno}: %include target dvd/${inc} does not exist"
-          rc=1
-        fi
-        continue
-      fi
-      printf '%s\n' "$line" >> "${tmp}/ks.cfg"
-      echo "${src}:${lineno}" >> "${tmp}/ks.map"
-    done < "$cfg"
-    mapfile -t map < "${tmp}/ks.map"
+  real="${tmp}/real/EL${version}"
+  mkdir -p "${real}/install"
+  : > "${real}/install/part-include"
+  : > "${real}/install/repo-include"
+  cp -RL "$dvd" "${real}/dvd"
+  # /tmp first: the copy itself may be under /tmp.
+  find "${real}/dvd" -type f -exec sed -i \
+    -e "s#^\([[:space:]]*%include[[:space:]]\{1,\}\)/tmp/#\1${real}/install/#" \
+    -e "s#/mnt/install/repo/ks/dvd/#${real}/dvd/#" {} +
 
-    # ksvalidator without -i skips an %include it can't read, so fail on any
-    # ISO include left over (an unexpected form, or one in an included file).
-    leftover="$(awk 'NR == FNR { m[NR] = $0; next }
-                     /^[[:space:]]*%include[[:space:]]+\/mnt\/install\/repo/ { print m[FNR] ": " $0 }' \
-                  "${tmp}/ks.map" "${tmp}/ks.cfg")"
-    if [ -n "$leftover" ]; then
-      echo "FAIL: ${name}: %include from the ISO that wasn't inlined"
-      while IFS= read -r msg; do printf '      %s\n' "$msg"; done <<< "$leftover"
-      rc=1
-    fi
+  for cfg in "${real}/dvd"/*.cfg; do
+    name="EL${version}/dvd/$(basename "$cfg")"
 
-    if out="$("$ksvalidator" -e -v "RHEL${version}" "${tmp}/ks.cfg" 2>&1)"; then
+    # -i reads each include; a missing one fails the parse.
+    if out="$("$ksvalidator" -e -i -v "RHEL${version}" "$cfg" 2>&1)"; then
       echo "ok:   ${name}"
     else
       echo "FAIL: ${name}"
-      # ksvalidator's line numbers are in ks.cfg; add where each came from.
-      while IFS= read -r msg; do
-        if [[ $msg =~ on\ line\ ([0-9]+)\ of\ the\ kickstart\ file ]]; then
-          msg="${msg} ($(where "${BASH_REMATCH[1]}"))"
-        fi
-        printf '      %s\n' "$msg"
-      done <<< "$out"
+      while IFS= read -r msg; do printf '      %s\n' "$msg"; done <<< "$out"
       rc=1
+      continue
     fi
 
-    # Check the inlined file, so the call can live in an include, and skip
-    # commented-out calls.
-    if ! grep -qE "^[^#]*repodetect\.sh '${version}'" "${tmp}/ks.cfg"; then
+    # Write each shell script as pykickstart built it (includes and all):
+    # script<N>.sh, and script<N>.hdr with its section and starting line.
+    rm -f "${tmp}"/script*
+    if ! out="$("${kspython[@]}" -I - "$cfg" "RHEL${version}" "$tmp" 2>&1 <<'PY'
+import os, sys
+from pykickstart.constants import (KS_SCRIPT_ONERROR, KS_SCRIPT_POST,
+                                   KS_SCRIPT_PRE, KS_SCRIPT_PREINSTALL,
+                                   KS_SCRIPT_TRACEBACK)
+from pykickstart.parser import KickstartParser
+from pykickstart.version import makeVersion
+
+cfg, version, out = sys.argv[1:]
+names = {KS_SCRIPT_PRE: "%pre", KS_SCRIPT_POST: "%post",
+         KS_SCRIPT_TRACEBACK: "%traceback", KS_SCRIPT_PREINSTALL: "%pre-install",
+         KS_SCRIPT_ONERROR: "%onerror"}
+handler = makeVersion(version)
+KickstartParser(handler, followIncludes=True).readKickstart(cfg)
+for n, script in enumerate(handler.scripts, 1):
+    if os.path.basename(script.interp) not in ("sh", "bash"):
+        continue
+    header = names.get(script.type, "%?")
+    if script.type == KS_SCRIPT_POST and not script.inChroot:
+        header += " --nochroot"
+    with open(f"{out}/script{n}.sh", "w") as f:
+        f.write(script.script)
+    with open(f"{out}/script{n}.hdr", "w") as f:
+        f.write(f"{header} (from line {script.lineno})\n")
+PY
+)"; then
+      echo "FAIL: ${name}: could not list its scripts"
+      while IFS= read -r msg; do printf '      %s\n' "$msg"; done <<< "$out"
+      rc=1
+      continue
+    fi
+
+    scripts=("${tmp}"/script*.sh)
+    if [ ${#scripts[@]} -eq 0 ]; then
+      echo "FAIL: ${name}: no shell scripts"
+      rc=1
+      continue
+    fi
+
+    # The %pre script must pass this file's EL version to repodetect.sh;
+    # skip commented-out calls.
+    if ! cat "${scripts[@]}" | grep -qE "^[^#]*repodetect\.sh '${version}'"; then
       echo "FAIL: ${name}: does not run repodetect.sh for EL${version}"
       rc=1
     fi
 
-    # ksvalidator doesn't parse shell, so check each shell section's body.
-    # section<N>.hdr holds the header's line number in ks.cfg and the header.
-    rm -f "${tmp}"/section*
-    awk -v d="$tmp" '
-      /^[[:space:]]*%(pre|pre-install|post|onerror|traceback)([[:space:]]|$)/ {
-        f = 1
-        if (match($0, /--interpreter[=[:space:]]+[^[:space:]]+/)) {
-          i = substr($0, RSTART, RLENGTH)
-          sub(/^--interpreter[=[:space:]]+/, "", i)
-          gsub(/["\047]/, "", i)
-          f = i ~ /(^|\/)(ba)?sh$/
-        }
-        if (f) { n++; print NR "\t" $0 > (d "/section" n ".hdr") }
-        next
-      }
-      /^[[:space:]]*%end/ { f = 0 }
-      f { print > (d "/section" n ".sh") }' "${tmp}/ks.cfg"
-    for hdr in "${tmp}"/section*.hdr; do
-      section="${hdr%.hdr}.sh"
-      [ -e "$section" ] || continue
-      IFS=$'\t' read -r start header < "$hdr"
-      if ! out="$(bash -n "$section" 2>&1)"; then
-        echo "FAIL: ${name}: shell syntax error in '${header}' ($(where "$start"))"
-        # bash numbers the lines from the start of the section; map them back.
-        while IFS= read -r msg; do
-          if [[ $msg =~ ^"$section":\ line\ ([0-9]+):\ (.*)$ ]]; then
-            msg="$(where $((start + BASH_REMATCH[1]))): ${BASH_REMATCH[2]}"
-          fi
-          if [[ $msg =~ ^(.*)\ on\ line\ ([0-9]+)$ ]]; then
-            msg="${BASH_REMATCH[1]} at $(where $((start + BASH_REMATCH[2])))"
-          fi
-          printf '      %s\n' "$msg"
-        done <<< "$out"
-        rc=1
+    # ksvalidator doesn't parse shell, so check each script's syntax.
+    for script in "${scripts[@]}"; do
+      header="$(cat "${script%.sh}.hdr")"
+      if out="$(bash -n "$script" 2>&1)"; then
+        continue
       fi
+      echo "FAIL: ${name}: shell syntax error in '${header}'"
+      # bash numbers the lines from the start of the script.
+      while IFS= read -r msg; do
+        printf '      %s\n' "${msg#"${script}": }"
+      done <<< "$out"
+      rc=1
     done
   done
 done
@@ -222,6 +219,20 @@ for script in diskdetect.sh repodetect.sh; do
       rc=1
     fi
   fi
+done
+
+# The ISO include files that don't differ between EL versions.
+for include in fips_check grub_password luks_keyfile mount_source password_params \
+    print_functions simp_password; do
+  reference="$(ks_dir "$newest")/dvd/include/${include}"
+  for version in "${versions[@]}"; do
+    [ "$version" = "$newest" ] && continue
+    link="$(ks_dir "$version")/dvd/include/${include}"
+    if [ ! -L "$link" ] || [ "$(readlink -f "$link")" != "$(readlink -f "$reference")" ]; then
+      echo "FAIL: EL${version}/dvd/include/${include} is not a symlink to EL${newest}'s"
+      rc=1
+    fi
+  done
 done
 
 if command -v shellcheck >/dev/null; then

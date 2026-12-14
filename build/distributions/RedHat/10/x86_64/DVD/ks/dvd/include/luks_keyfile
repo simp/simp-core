@@ -1,0 +1,64 @@
+# Shell code for the '%post --nochroot' section of auto.cfg and min.cfg,
+# pulled in with %include after print_functions. It expects SYSIMAGE to be
+# the installed system's root, and runs in bash.
+: "${SYSIMAGE:?SYSIMAGE must be set before luks_keyfile is included}"
+
+# If %pre dropped a LUKS key file, install it and point the encrypted
+# volume's crypttab entry at it. diskdetect.sh created the volume with the
+# contents of that file as its passphrase, so the file already opens it.
+if [ -f /boot/disk_creds ]; then
+  print_info 'Setting up LUKS credentials'
+
+  cp /boot/disk_creds "${SYSIMAGE}/etc/.cryptcreds"
+  chown root:root "${SYSIMAGE}/etc/.cryptcreds"
+  chmod 400 "${SYSIMAGE}/etc/.cryptcreds"
+
+  crypt_disk="$(cat /boot/crypt_disk)"
+  crypt_partition=''
+  for x in /dev/"${crypt_disk}"*; do
+    if cryptsetup isLuks "$x"; then
+      crypt_partition="$x"
+      break
+    fi
+  done
+
+  if [ -z "$crypt_partition" ]; then
+    print_err "Could not find the encrypted partition on '${crypt_disk}'"
+    exit 1
+  fi
+
+  # The host must unlock with this file at boot, so make sure it does.
+  if ! cryptsetup open --test-passphrase --key-file /boot/disk_creds "$crypt_partition"; then
+    print_err "The key file does not unlock '${crypt_partition}'"
+    exit 1
+  fi
+
+  crypt_uuid="$(cryptsetup luksUUID "$crypt_partition")"
+  if [ -z "$crypt_uuid" ]; then
+    print_err 'Could not find the UUID of the encrypted partition'
+    exit 1
+  fi
+
+  # Set the key file on the volume's existing crypttab entry and keep its
+  # options.  The installer adds one there (link-volume-key) that kdump needs
+  # to start when its dump target is on the encrypted volume.  Leave out
+  # 'discard', as before: it shows which blocks of the volume are in use.
+  crypttab="${SYSIMAGE}/etc/crypttab"
+  crypt_entry="[^#[:space:]]\+[[:space:]]\+UUID=${crypt_uuid}[[:space:]]\+"
+  if grep -qs "^${crypt_entry}[^[:space:]]" "$crypttab"; then
+    sed -i "/^${crypt_entry}/ {
+      s|^\(${crypt_entry}\)[^[:space:]]\+|\1/etc/.cryptcreds|
+      s/\([[:space:],]\)discard\(,\|\$\)/\1/
+      s/,\$//
+      s|\(/etc/\.cryptcreds\)[[:space:]]*\$|\1 luks|
+    }" "$crypttab"
+  elif grep -qs "$crypt_uuid" "$crypttab"; then
+    # A second entry for the volume would leave it without a key file.
+    print_err "Could not set the key file on the crypttab entry of '${crypt_uuid}'"
+    exit 1
+  else
+    echo "luks-${crypt_uuid} UUID=${crypt_uuid} /etc/.cryptcreds luks" >> "$crypttab"
+  fi
+
+  print_info 'Finished setting up LUKS credentials'
+fi

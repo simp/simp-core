@@ -1,0 +1,13 @@
+# Shell code for the '%pre --erroronfail' section of auto.cfg and min.cfg,
+# pulled in with %include.
+
+# Anaconda installs the host in FIPS mode only when the installer itself runs
+# with fips=1, so make the choice explicit rather than silently installing a
+# non-FIPS host.
+#
+# anaconda shows only a traceback when a %pre fails, and logs the script's
+# output to /tmp/program.log, so also print the error on the console.
+if ! grep -qE '(^| )fips=[01]( |$)' /proc/cmdline; then
+  echo "ERROR: Boot the installer with fips=1 (FIPS mode) or fips=0" | tee /dev/console >&2
+  exit 1
+fi
