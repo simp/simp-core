@@ -111,7 +111,7 @@ Requires: pupmod-simp-polkit >= 7.1.0
 Recommends: pupmod-simp-polkit < 8.0.0
 Requires: pupmod-simp-postfix >= 7.3.0
 Recommends: pupmod-simp-postfix < 8.0.0
-Requires: pupmod-simp-pupmod >= 13.1.2
+Requires: pupmod-simp-pupmod >= 13.2.0
 Recommends: pupmod-simp-pupmod < 14.0.0
 Requires: pupmod-simp-resolv >= 1.1.0
 Recommends: pupmod-simp-resolv < 2.0.0
