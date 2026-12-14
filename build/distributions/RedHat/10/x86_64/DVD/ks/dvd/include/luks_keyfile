@@ -14,7 +14,8 @@ if [ -f /boot/disk_creds ]; then
   chmod 400 "${SYSIMAGE}/etc/.cryptcreds"
 
   crypt_disk="$(cat /boot/crypt_disk)"
-  for x in /dev/${crypt_disk}*; do
+  crypt_partition=''
+  for x in /dev/"${crypt_disk}"*; do
     if cryptsetup isLuks "$x"; then
       crypt_partition="$x"
       break
@@ -22,7 +23,13 @@ if [ -f /boot/disk_creds ]; then
   done
 
   if [ -z "$crypt_partition" ]; then
-    print_err 'Could not find the encrypted partition'
+    print_err "Could not find the encrypted partition on '${crypt_disk}'"
+    exit 1
+  fi
+
+  # The host must unlock with this file at boot, so make sure it does.
+  if ! cryptsetup open --test-passphrase --key-file /boot/disk_creds "$crypt_partition"; then
+    print_err "The key file does not unlock '${crypt_partition}'"
     exit 1
   fi
 

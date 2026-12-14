@@ -1,10 +1,1 @@
-# Shell code for the '%pre --erroronfail' section of auto.cfg and min.cfg,
-# pulled in with %include.
-
-# Anaconda installs the host in FIPS mode only when the installer itself runs
-# with fips=1, so make the choice explicit rather than silently installing a
-# non-FIPS host.
-if ! grep -qE '(^| )fips=[01]( |$)' /proc/cmdline; then
-  echo "ERROR: Boot the installer with fips=1 (FIPS mode) or fips=0" >&2
-  exit 1
-fi
+../../../../../../10/x86_64/DVD/ks/dvd/include/fips_check
