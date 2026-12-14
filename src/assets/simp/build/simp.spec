@@ -1,6 +1,6 @@
 Summary: SIMP Full Install
 Name: simp
-Version: 7.0.0~alpha.2
+Version: 7.0.0~alpha.3
 Release: 1%{?dist}
 License: Apache License, Version 2.0
 Group: Applications/System
@@ -325,6 +325,19 @@ fi
 # Post uninstall stuff
 
 %changelog
+* Mon Dec 14 2026 Hazel Caballero <hazel@sicura.us> - 7.0.0~alpha.3-1
+- Updated the component versions from Puppetfile.pinned and metadata.json
+  - simp/rngd 0.3.0: no longer reports a change on every Puppet run where
+    the OS's rngd unit refuses to start (FIPS mode on EL9 and EL10)
+  - simp/pupmod 13.2.0: the simp:defaults profile no longer fetches the
+    OpenVox release package from yum.voxpupuli.org on every Puppet run
+  - simp-rsync-skeleton 7.2.0: adds the AlmaLinux, OracleLinux and Rocky
+    rsync trees
+  - simp/ssh 11.0.3: restarts sshd when an ssh::server::conf setting changes
+  - simp/simp_snmpd 4.1.0 and puppet/snmp 8.1.0: DES privacy is rejected
+    where net-snmp does not support it (EL9 and later), and AES-256 privacy
+    works with SHA and MD5 authentication
+
 * Wed Dec 09 2026 Steven Pritchard <steve@sicura.us> - 7.0.0~alpha.2-1
 - Updated the component versions from Puppetfile.pinned and metadata.json
   - simp-gpgkeys 5.0.0: replaces the PostgreSQL 9.4 key with the current
