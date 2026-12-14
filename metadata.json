@@ -264,7 +264,7 @@
     },
     {
       "name": "simp/ssh",
-      "version_requirement": ">= 11.0.1 < 12.0.0"
+      "version_requirement": ">= 12.0.0 < 13.0.0"
     },
     {
       "name": "simp/sssd",
