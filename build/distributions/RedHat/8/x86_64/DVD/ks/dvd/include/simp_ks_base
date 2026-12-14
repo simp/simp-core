@@ -1,4 +1,3 @@
-authselect --enableshadow --passalgo=sha512
 selinux --enforcing
 
 module --name=389-ds --stream=1.4
