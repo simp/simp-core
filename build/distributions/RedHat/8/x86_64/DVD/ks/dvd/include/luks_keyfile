@@ -1,11 +1,13 @@
 # Shell code for the '%post --nochroot' section of auto.cfg and min.cfg,
-# pulled in with %include. It expects SYSIMAGE to be the installed system's
-# root, and runs in bash.
+# pulled in with %include after print_functions. It expects SYSIMAGE to be
+# the installed system's root, and runs in bash.
+: "${SYSIMAGE:?SYSIMAGE must be set before luks_keyfile is included}"
 
-# If %pre dropped a LUKS key file, give the encrypted volume that key in
-# slot 0 and point its crypttab entry at the installed copy of it.
+# If %pre dropped a LUKS key file, install it and point the encrypted
+# volume's crypttab entry at it. diskdetect.sh created the volume with the
+# contents of that file as its passphrase, so the file already opens it.
 if [ -f /boot/disk_creds ]; then
-  echo 'Setting up LUKS credentials'
+  print_info 'Setting up LUKS credentials'
 
   cp /boot/disk_creds "${SYSIMAGE}/etc/.cryptcreds"
   chown root:root "${SYSIMAGE}/etc/.cryptcreds"
@@ -20,18 +22,13 @@ if [ -f /boot/disk_creds ]; then
   done
 
   if [ -z "$crypt_partition" ]; then
-    echo 'ERROR: Could not find the encrypted partition' >&2
+    print_err 'Could not find the encrypted partition'
     exit 1
   fi
 
-  # Replace the installer's passphrase in slot 0 with the key file in one
-  # step: one key derivation, and no point where the key is only in slot 1.
-  echo 'Updating the LUKS keys, this may take some time....'
-  cryptsetup luksChangeKey --key-slot 0 --key-file /boot/disk_creds "$crypt_partition" /boot/disk_creds
-
   crypt_uuid="$(cryptsetup luksUUID "$crypt_partition")"
   if [ -z "$crypt_uuid" ]; then
-    echo 'ERROR: Could not find the UUID of the encrypted partition' >&2
+    print_err 'Could not find the UUID of the encrypted partition'
     exit 1
   fi
 
@@ -50,11 +47,11 @@ if [ -f /boot/disk_creds ]; then
     }" "$crypttab"
   elif grep -qs "$crypt_uuid" "$crypttab"; then
     # A second entry for the volume would leave it without a key file.
-    echo "ERROR: Could not set the key file on the crypttab entry of '${crypt_uuid}'" >&2
+    print_err "Could not set the key file on the crypttab entry of '${crypt_uuid}'"
     exit 1
   else
     echo "luks-${crypt_uuid} UUID=${crypt_uuid} /etc/.cryptcreds luks" >> "$crypttab"
   fi
 
-  echo 'Finished setting up LUKS credentials'
+  print_info 'Finished setting up LUKS credentials'
 fi

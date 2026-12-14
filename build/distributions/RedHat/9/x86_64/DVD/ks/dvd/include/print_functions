@@ -1,0 +1,24 @@
+# Shell functions for the '%post --nochroot' sections of auto.cfg and
+# min.cfg, pulled in with %include. They expect SYSIMAGE to be the installed
+# system's root. Warnings and errors are also recorded in its
+# /root/postinstall.err.
+
+print_info () {
+  if [ -n "$1" ]; then
+    echo -e "[*] INFO: $1"
+  fi
+}
+
+print_warn () {
+  if [ -n "$1" ]; then
+    echo "$1" >> ${SYSIMAGE}/root/postinstall.err
+    echo -e "[!] WARNING: $1"
+  fi
+}
+
+print_err () {
+  if [ -n "$1" ]; then
+    echo "$1" >> ${SYSIMAGE}/root/postinstall.err
+    echo -e "[!] ERROR: $1"
+  fi
+}

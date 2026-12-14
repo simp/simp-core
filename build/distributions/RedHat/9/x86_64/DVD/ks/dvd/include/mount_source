@@ -1,14 +1,17 @@
 # Shell code for the %pre and '%post --nochroot' sections of auto.cfg and
-# min.cfg, pulled in with %include.
+# min.cfg, pulled in with %include. It expects SOURCE to be the path the
+# install media is read from (/mnt/source).
+: "${SOURCE:?SOURCE must be set before mount_source is included}"
 
-# repodetect.sh and the %post scripts read the install media from
-# /mnt/source, as with other install media, so bind the ISO there. Each
-# section runs this, so /mnt/source is there whichever one runs.
+# repodetect.sh and the %post scripts read the install media from $SOURCE,
+# as with other install media, so bind the ISO there. A bind mount doesn't
+# carry over between sections, so each section that reads it runs this.
+# This only binds when the installer sees the media as /dev/cdrom.
 if [ -b /dev/cdrom ]; then
-  if [ ! -d /mnt/source ]; then
-    mkdir /mnt/source
+  if [ ! -d "$SOURCE" ]; then
+    mkdir "$SOURCE"
   fi
-  if [ ! -d /mnt/source/BaseOS ]; then
-    mount --bind /mnt/install/repo /mnt/source
+  if [ ! -d "$SOURCE/BaseOS" ]; then
+    mount --bind /mnt/install/repo "$SOURCE"
   fi
 fi

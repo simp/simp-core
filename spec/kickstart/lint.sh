@@ -16,7 +16,9 @@
 #   ISO-only %include files inlined (each must exist), checks that it runs
 #   repodetect.sh for its EL version, and checks the shell syntax of its
 #   shell sections (%pre, %pre-install, %post, %onerror, %traceback) with
-#   `bash -n`.
+#   `bash -n`. Also validates it with its includes read by pykickstart
+#   itself, which handles an %include inside a section differently from
+#   inlining it.
 # - Runs ShellCheck on the helper scripts, if it's installed.
 
 set -euo pipefail
@@ -155,6 +157,28 @@ for version in "${versions[@]}"; do
         fi
         printf '      %s\n' "$msg"
       done <<< "$out"
+      rc=1
+    fi
+
+    # pykickstart reads an %include inside a section with its own rules (it
+    # drops the file's leading comments and shell-splits its first line), so
+    # also validate the file with -i, which reads each include. A copy of
+    # dvd/ has its ISO paths pointed at the copy, and the /tmp files %pre
+    # writes are empty stand-ins.
+    rm -rf "${tmp}/real"
+    mkdir -p "${tmp}/real/install"
+    : > "${tmp}/real/install/part-include"
+    : > "${tmp}/real/install/repo-include"
+    cp -RL "$dvd" "${tmp}/real/dvd"
+    find "${tmp}/real/dvd" -type f -exec sed -i \
+      -e "s#^\([[:space:]]*%include[[:space:]]\{1,\}\)/tmp/#\1${tmp}/real/install/#" \
+      -e "s#/mnt/install/repo/ks/dvd/#${tmp}/real/dvd/#" {} +
+    cp "${tmp}/real/dvd/$(basename "$cfg")" "${tmp}/ks-real.cfg"
+    if out="$("$ksvalidator" -e -i -v "RHEL${version}" "${tmp}/ks-real.cfg" 2>&1)"; then
+      echo "ok:   ${name} (includes read by pykickstart)"
+    else
+      echo "FAIL: ${name} (includes read by pykickstart)"
+      while IFS= read -r msg; do printf '      %s\n' "$msg"; done <<< "$out"
       rc=1
     fi
 
