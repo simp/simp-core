@@ -1,0 +1,14 @@
+# Shell code for the %pre and '%post --nochroot' sections of auto.cfg and
+# min.cfg, pulled in with %include.
+
+# repodetect.sh and the %post scripts read the install media from
+# /mnt/source, as with other install media, so bind the ISO there. Each
+# section runs this, so /mnt/source is there whichever one runs.
+if [ -b /dev/cdrom ]; then
+  if [ ! -d /mnt/source ]; then
+    mkdir /mnt/source
+  fi
+  if [ ! -d /mnt/source/BaseOS ]; then
+    mount --bind /mnt/install/repo /mnt/source
+  fi
+fi
