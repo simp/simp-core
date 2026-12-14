@@ -163,8 +163,8 @@ Requires: pupmod-simp-vox_selinux >= 6.1.0
 Recommends: pupmod-simp-vox_selinux < 7.0.0
 # END GENERATED core
 # BEGIN GENERATED tooling: run `bundle exec rake simp_spec:update`; do not edit by hand
-Recommends: rubygem-simp-cli >= 8.0.0, rubygem-simp-cli < 9.0.0
-Recommends: rubygem-simp-cli-doc >= 8.0.0, rubygem-simp-cli-doc < 9.0.0
+Recommends: rubygem-simp-cli >= 8.1.0, rubygem-simp-cli < 9.0.0
+Recommends: rubygem-simp-cli-doc >= 8.1.0, rubygem-simp-cli-doc < 9.0.0
 Recommends: simp-adapter >= 2.3.1, simp-adapter < 3.0.0
 Recommends: simp-environment-skeleton >= 8.0.0, simp-environment-skeleton < 9.0.0
 Recommends: simp-gpgkeys >= 5.0.0, simp-gpgkeys < 6.0.0
@@ -337,6 +337,9 @@ fi
   - simp/simp_snmpd 4.1.0 and puppet/snmp 8.1.0: DES privacy is rejected
     where net-snmp does not support it (EL9 and later), and AES-256 privacy
     works with SHA and MD5 authentication
+  - rubygem-simp-cli 8.1.0: simp config sets up the network interface
+    with pupmod-simp-nm instead of the archived pupmod-simp-network, and
+    simp bootstrap fails when the final agent run gets no catalog
 
 * Wed Dec 09 2026 Steven Pritchard <steve@sicura.us> - 7.0.0~alpha.2-1
 - Updated the component versions from Puppetfile.pinned and metadata.json
