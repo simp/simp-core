@@ -374,6 +374,7 @@ AppStream:
   - name: urlview
   - name: uuid
   - name: vim-enhanced
+  - name: wget # installed by the ISO kickstarts
   # --------------------------------------------------------------------------
   # Installed for repoclosure
   # --------------------------------------------------------------------------

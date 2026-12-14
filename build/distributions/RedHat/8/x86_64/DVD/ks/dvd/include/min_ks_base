@@ -5,7 +5,9 @@ module --name=mariadb
 module --name=python36
 
 %packages
-@^minimal-environment
+# The ISO's comps has no environment groups, only packagegroups (core is
+# minimal-environment's one mandatory group).
+@core
 acl
 bzip2
 chrony
