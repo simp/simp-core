@@ -222,8 +222,8 @@ for script in diskdetect.sh repodetect.sh; do
 done
 
 # The ISO include files that don't differ between EL versions.
-for include in fips_check grub_password luks_keyfile mount_source password_params \
-    print_functions simp_password simp_user; do
+for include in disk_recovery fips_check grub_password luks_keyfile mount_source \
+    password_params print_functions simp_password simp_user; do
   reference="$(ks_dir "$newest")/dvd/include/${include}"
   for version in "${versions[@]}"; do
     [ "$version" = "$newest" ] && continue
