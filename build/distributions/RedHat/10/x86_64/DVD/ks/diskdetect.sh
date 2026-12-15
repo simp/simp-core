@@ -19,6 +19,13 @@
 
 DISK=""
 
+# The device the installer is running from, such as sda for a USB stick.
+media="$(findmnt -fno SOURCE /run/install/repo)"
+case "$media" in
+  /dev/*) media="${media#/dev/}" ;;
+  *) media="" ;;
+esac
+
 for disk in \
   /sys/block/sd[a-z] \
   /sys/block/sd[a-z][a-z] \
@@ -35,6 +42,13 @@ for disk in \
   ;
 do
   [ -d "$disk" ] || continue
+
+  # Ignore the install media (the disk itself or one of its partitions).  Some
+  # USB sticks don't report themselves as removable.
+  if [ -n "$media" ]; then
+    [ "$(basename "$disk")" = "$media" ] && continue
+    [ -d "$disk/$media" ] && continue
+  fi
 
   # Ignore hidden (e.g. NVMe multipath paths), removable and virtual devices.
 

@@ -15,9 +15,9 @@
 # Writes:
 #
 #   /tmp/repo-include      `repo` kickstart commands for the repositories that
-#                          aren't on the OS DVD.  The kickstart's own `url` or
-#                          `cdrom` command provides BaseOS and AppStream (from
-#                          the DVD's .treeinfo).
+#                          aren't on the OS DVD.  The kickstart's own `url`
+#                          command provides BaseOS and AppStream (from the
+#                          DVD's .treeinfo).
 #   /tmp/simp-packages     The SIMP packages to install, or nothing when the
 #                          yum server has no SIMP repository
 #
