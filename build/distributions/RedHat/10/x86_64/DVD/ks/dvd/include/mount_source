@@ -6,9 +6,9 @@ SOURCE="${SOURCE:-/mnt/source}"
 # repodetect.sh and the %post scripts read the install media from $SOURCE,
 # as with other install media, so bind the ISO there. A section that reads
 # it runs this again in case the bind is gone; the BaseOS test skips the
-# mount when it is still there, so the mounts never stack. This only binds
-# when the installer sees the media as /dev/cdrom.
-if [ -b /dev/cdrom ]; then
+# mount when it is still there, so the mounts never stack. Check for the
+# ISO's SimpRepos, not /dev/cdrom, so that it also works from a USB stick.
+if [ -d /mnt/install/repo/SimpRepos ]; then
   if [ ! -d "$SOURCE" ]; then
     mkdir "$SOURCE"
   fi
