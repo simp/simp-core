@@ -238,7 +238,7 @@ mod 'simp-issue',
 
 mod 'simp-krb5',
   :git => 'https://github.com/simp/pupmod-simp-krb5',
-  :tag => '8.2.2'
+  :tag => '9.0.0'
 
 mod 'simp-libreswan',
   :git => 'https://github.com/simp/pupmod-simp-libreswan',
