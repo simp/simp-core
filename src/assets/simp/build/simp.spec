@@ -103,7 +103,7 @@ Requires: pupmod-simp-named >= 7.2.0
 Recommends: pupmod-simp-named < 8.0.0
 Requires: pupmod-simp-oddjob >= 3.1.0
 Recommends: pupmod-simp-oddjob < 4.0.0
-Requires: pupmod-simp-pam >= 9.6.0
+Requires: pupmod-simp-pam >= 9.8.0
 Recommends: pupmod-simp-pam < 10.0.0
 Requires: pupmod-simp-pki >= 7.1.0
 Recommends: pupmod-simp-pki < 8.0.0
@@ -123,7 +123,7 @@ Requires: pupmod-simp-rsyslog >= 11.0.1
 Recommends: pupmod-simp-rsyslog < 12.0.0
 Requires: pupmod-simp-selinux >= 5.0.0
 Recommends: pupmod-simp-selinux < 6.0.0
-Requires: pupmod-simp-simp >= 13.0.0
+Requires: pupmod-simp-simp >= 13.0.2
 Recommends: pupmod-simp-simp < 14.0.0
 Requires: pupmod-simp-simp_apache >= 9.2.2
 Recommends: pupmod-simp-simp_apache < 10.0.0
@@ -157,8 +157,8 @@ Requires: pupmod-simp-tftpboot >= 9.0.0
 Recommends: pupmod-simp-tftpboot < 10.0.0
 Requires: pupmod-simp-tlog >= 1.1.1
 Recommends: pupmod-simp-tlog < 2.0.0
-Requires: pupmod-simp-useradd >= 4.2.0
-Recommends: pupmod-simp-useradd < 5.0.0
+Requires: pupmod-simp-useradd >= 5.0.0
+Recommends: pupmod-simp-useradd < 6.0.0
 Requires: pupmod-simp-vox_selinux >= 6.1.0
 Recommends: pupmod-simp-vox_selinux < 7.0.0
 # END GENERATED core
