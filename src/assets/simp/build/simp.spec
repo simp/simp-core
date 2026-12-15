@@ -166,7 +166,7 @@ Recommends: pupmod-simp-vox_selinux < 7.0.0
 Recommends: rubygem-simp-cli >= 8.1.0, rubygem-simp-cli < 9.0.0
 Recommends: rubygem-simp-cli-doc >= 8.1.0, rubygem-simp-cli-doc < 9.0.0
 Recommends: simp-adapter >= 2.3.1, simp-adapter < 3.0.0
-Recommends: simp-environment-skeleton >= 8.0.0, simp-environment-skeleton < 9.0.0
+Recommends: simp-environment-skeleton >= 8.1.0, simp-environment-skeleton < 9.0.0
 Recommends: simp-gpgkeys >= 5.0.0, simp-gpgkeys < 6.0.0
 Recommends: simp-rsync-skeleton >= 7.2.0, simp-rsync-skeleton < 8.0.0
 Recommends: simp-selinux-policy >= 1.2.0, simp-selinux-policy < 2.0.0
