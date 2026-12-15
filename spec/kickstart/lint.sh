@@ -16,7 +16,8 @@
 #   reads its ISO-only %include files (each must exist), checks that it runs
 #   repodetect.sh for its EL version, and checks the shell syntax of each
 #   shell script (%pre, %pre-install, %post, %onerror, %traceback), as
-#   pykickstart builds it from the includes, with `bash -n`.
+#   pykickstart builds it from the includes, with `bash -n`.  Also checks the
+#   order of the password includes, which depend on each other.
 # - Checks that EL8's and EL9's shared ISO include files are symlinks to
 #   EL10's.
 # - Runs ShellCheck on the helper scripts, if it's installed.
@@ -136,6 +137,18 @@ for version in "${versions[@]}"; do
       continue
     fi
 
+    # %pre checks password_params, and %post includes it again.  disk_recovery
+    # reads the hashes that simp_password and grub_password unset: after them,
+    # it would stop an unattended install at its prompt.
+    order="$(sed -nE 's#^[[:space:]]*%include .*/include/(simp_user|password_params|disk_recovery|simp_password|grub_password)[[:space:]]*$#\1#p' "$cfg" | tr '\n' ' ')"
+    expected='password_params simp_user password_params disk_recovery simp_password grub_password '
+    if [ "$order" != "$expected" ]; then
+      echo "FAIL: ${name}: the password includes are missing or out of order"
+      echo "      expected: ${expected}"
+      echo "      found:    ${order}"
+      rc=1
+    fi
+
     # Write each shell script as pykickstart built it (includes and all):
     # script<N>.sh, and script<N>.hdr with its section and starting line.
     rm -f "${tmp}"/script*
@@ -222,8 +235,8 @@ for script in diskdetect.sh repodetect.sh; do
 done
 
 # The ISO include files that don't differ between EL versions.
-for include in fips_check grub_password luks_keyfile mount_source password_params \
-    print_functions simp_password simp_user; do
+for include in disk_recovery fips_check grub_password luks_keyfile mount_source \
+    password_params print_functions simp_password simp_user; do
   reference="$(ks_dir "$newest")/dvd/include/${include}"
   for version in "${versions[@]}"; do
     [ "$version" = "$newest" ] && continue
