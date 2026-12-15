@@ -160,7 +160,7 @@
     },
     {
       "name": "simp/simp_options",
-      "version_requirement": ">= 3.1.0 < 4.0.0"
+      "version_requirement": ">= 3.2.0 < 4.0.0"
     },
     {
       "name": "simp/simp_rsyslog",
