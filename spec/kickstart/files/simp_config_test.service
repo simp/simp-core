@@ -1,0 +1,14 @@
+# Runs simp_config_test on the first boot of a kickstarted SIMP server.
+[Unit]
+Description=Run simp config (kickstart test)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Sets USER and HOME, which simp config needs.
+User=root
+ExecStart=/usr/local/sbin/simp_config_test
+
+[Install]
+WantedBy=multi-user.target
