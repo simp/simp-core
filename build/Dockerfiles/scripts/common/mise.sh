@@ -4,8 +4,8 @@
 # installed system-wide by the per-EL install_mise.sh; this installs the Ruby
 # versions SIMP/OpenVox builds need and wires mise into build_user's shell.
 #
-#   Ruby 3.2 -> OpenVox 8 (current)
-#   Ruby 4.0 -> OpenVox 9 (upcoming)
+#   Ruby 4.0 -> OpenVox 9 (SIMP 7, default)
+#   Ruby 3.2 -> OpenVox 8
 #
 # Both Rubies are installed and kept available; the build arg selects the global
 # default (see the SIMP_EL*_Build.dockerfile "ruby_version" ARG).
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 user_id="${1:-build_user}"
-default_ruby="${2:-3.2}"
+default_ruby="${2:-4.0}"
 
 # Both supported Rubies are always installed; the build arg only selects which
 # one is the global default. Reject anything else so a typo can't silently ship

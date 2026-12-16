@@ -25,7 +25,7 @@
 
 FROM almalinux:8.4
 ENV container docker
-ARG ruby_version=3.2
+ARG ruby_version=4.0
 
 RUN mkdir /root/build_scripts
 ADD scripts/common/* /root/build_scripts/
