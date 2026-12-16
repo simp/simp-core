@@ -3,7 +3,8 @@
 # Kickstart a libvirt VM with one of the SIMP kickstarts, the way a SIMP PXE
 # server would, then boot the installed host and check it.
 #
-# Usage: run_install.sh -v VERSION -r ROLE [-f FIRMWARE] [-F] [-o OUTDIR]
+# Usage: run_install.sh -v VERSION -r ROLE [-f FIRMWARE] [-F] [-C] [-S URL]
+#                       [-o OUTDIR]
 #
 #   -v VERSION   EL major version: 8, 9 or 10
 #   -r ROLE      'client' (pupclient_x86_64.cfg) or 'server'
@@ -14,6 +15,11 @@
 #                line).  The installed host must then boot unattended.  Only
 #                for clients: the host is checked through the report that the
 #                client bootstrap stand-in writes to its console.
+#   -S URL       Install the SIMP packages from this yum repository, check that
+#                they're installed, and run `simp config` on the installed host.
+#                Only for servers.  Without it, the server finds no SIMP
+#                repository, and must install without the packages and record
+#                that.
 #   -o OUTDIR    Where to put the disk image and logs (default: a new
 #                directory under /var/tmp)
 #
@@ -40,15 +46,17 @@ role=''
 firmware='uefi'
 fips=0
 crypt=''
+simp_repo=''
 outdir=''
 
-while getopts 'v:r:f:FCo:' opt; do
+while getopts 'v:r:f:FCS:o:' opt; do
   case "$opt" in
     v) version="$OPTARG" ;;
     r) role="$OPTARG" ;;
     f) firmware="$OPTARG" ;;
     F) fips=1 ;;
     C) crypt=' simp_disk_crypt' ;;
+    S) simp_repo="$OPTARG" ;;
     o) outdir="$OPTARG" ;;
     *) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 2 ;;
   esac
@@ -63,6 +71,10 @@ esac
 case "$firmware" in uefi|bios) ;; *) echo "ERROR: -f must be 'uefi' or 'bios'" >&2; exit 2 ;; esac
 if [ -n "$crypt" ] && [ "$role" != 'client' ]; then
   echo "ERROR: -C is only supported with -r client" >&2
+  exit 2
+fi
+if [ -n "$simp_repo" ] && [ "$role" != 'server' ]; then
+  echo "ERROR: -S is only supported with -r server" >&2
   exit 2
 fi
 
@@ -118,6 +130,11 @@ digest = hashlib.pbkdf2_hmac("sha512", os.urandom(16), salt, 10000, 64)
 print("grub.pbkdf2.sha512.10000.%s.%s" % (salt.hex().upper(), digest.hex().upper()))
 ')"
 
+server_opts=()
+if [ -n "$simp_repo" ]; then
+  server_opts=(--simp-repo-url "$simp_repo")
+fi
+
 log "Starting the kickstart/yum test server on https://${host_ip}:${port}/"
 python3 -I "${script_dir}/ks_test_server.py" \
   --listen "$host_ip" --port "$port" \
@@ -128,6 +145,7 @@ python3 -I "${script_dir}/ks_test_server.py" \
   --set "LINUXDIST=AlmaLinux" \
   --set "ROOTPASS=${root_pass_hash}" \
   --set "BOOTPASS=${boot_pass_hash}" \
+  "${server_opts[@]}" \
   > "${outdir}/ks_test_server.log" 2>&1 &
 server_pid=$!
 
@@ -195,6 +213,24 @@ if grep -qE 'An error occurred|Traceback|Pane is dead' "${outdir}/install-ttyS0.
   exit 1
 fi
 
+export LIBGUESTFS_BACKEND=direct
+
+if [ -n "$simp_repo" ]; then
+  # Nothing can log in to the host to run `simp config`, so add a service that
+  # runs it on the first boot.  guestfish doesn't set SELinux labels, so copy
+  # them from files of the same kind.
+  log "Adding a service that runs simp config to the installed host"
+  guestfish --rw -a "${outdir}/disk.qcow2" -i <<EOF
+copy-in ${script_dir}/files/simp_config_test /usr/local/sbin
+copy-in ${script_dir}/files/simp_config_test.service /etc/systemd/system
+chown 0 0 /usr/local/sbin/simp_config_test
+chown 0 0 /etc/systemd/system/simp_config_test.service
+copy-attributes /usr/bin/env /usr/local/sbin/simp_config_test xattributes:true
+copy-attributes /usr/lib/systemd/system/multi-user.target /etc/systemd/system/simp_config_test.service xattributes:true
+ln-s /etc/systemd/system/simp_config_test.service /etc/systemd/system/multi-user.target.wants/simp_config_test.service
+EOF
+fi
+
 # The installed host's kernel console is ttyS1 (see the kickstart's
 # `bootloader --append`), so the boot and login prompt show up there.
 log "Booting the installed host (timeout: ${boot_timeout} seconds)"
@@ -208,10 +244,12 @@ for _ in $(seq 1 "$((boot_timeout / 5))"); do
   fi
   sleep 5
 done
-# Give first-boot services (the SIMP client bootstrap) a moment to finish.
+# Give first-boot services (the SIMP client bootstrap, simp config) time to
+# finish.
 if [ "$booted" = yes ]; then
-  if [ -n "$crypt" ]; then
-    # Wait for the bootstrap stand-in's report (see below).
+  if [ -n "$crypt" ] || [ -n "$simp_repo" ]; then
+    # Wait for the bootstrap stand-in's report (see below), or for
+    # simp_config_test to finish.
     for _ in $(seq 1 84); do
       grep -q 'simp-ks-report: end' "${consoledir}/ttyS1.log" 2>/dev/null && break
       sleep 5
@@ -235,7 +273,6 @@ if [ "$booted" != yes ]; then
 fi
 
 log "Inspecting the installed host"
-export LIBGUESTFS_BACKEND=direct
 failures=()
 check() {
   local desc="$1" pattern="$2" file="${3:-${outdir}/inspect.txt}"
@@ -302,7 +339,24 @@ check 'the OpenVox agent runs' '^openvox_version=9\.'
 check 'SELinux is enforcing' '^selinux=enforcing'
 if [ "$role" = 'server' ]; then
   check 'openvox-server 9 is installed' '^openvox-server-9\.'
-  check 'the missing SIMP repository is recorded' '^simp_not_installed=yes'
+  if [ -n "$simp_repo" ]; then
+    check 'simp is installed' '^simp-[0-9]'
+    check 'simp-adapter is installed' '^simp-adapter-[0-9]'
+    check 'no missing SIMP repository is recorded' '^simp_not_installed=no'
+
+    guestfish --ro -a "${outdir}/disk.qcow2" -i <<'EOF' > "${outdir}/simp-config.txt" 2>&1 || :
+-sh "echo simp_config_rc=$(cat /root/simp_config_test.rc 2>/dev/null)"
+-sh "ls /root/.simp/simp_conf.yaml /etc/puppetlabs/code/environments/production/data/simp_config_settings.yaml /etc/puppetlabs/code/environments/production/data/hosts/puppet.simp.test.yaml || :"
+-cat /root/simp_config_test.log
+EOF
+    cat "${outdir}/simp-config.txt"
+    check 'simp config succeeded' '^simp_config_rc=0$' "${outdir}/simp-config.txt"
+    check 'simp config saved its answers' '^/root/\.simp/simp_conf\.yaml$' "${outdir}/simp-config.txt"
+    check 'simp config wrote the global hieradata' '^/etc/puppetlabs/.*/data/simp_config_settings\.yaml$' "${outdir}/simp-config.txt"
+    check "simp config wrote the server's hieradata" '^/etc/puppetlabs/.*/data/hosts/puppet\.simp\.test\.yaml$' "${outdir}/simp-config.txt"
+  else
+    check 'the missing SIMP repository is recorded' '^simp_not_installed=yes'
+  fi
 else
   check 'the SIMP client bootstrap ran on first boot' '^bootstrap_test=SIMP client bootstrap stand-in ran'
 fi

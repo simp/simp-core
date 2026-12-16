@@ -1,0 +1,28 @@
+#!/bin/bash -l
+# Run `simp config` unattended on a kickstarted SIMP server, the way an
+# administrator does after the first boot.  run_install.sh installs this on the
+# host's disk before that boot, and reads the results from the disk afterwards.
+#
+# Writes /root/simp_config_test.log (the output) and /root/simp_config_test.rc
+# (the exit code), then reports 'end' on the serial console (ttyS1).
+
+# simp config needs password hashes when it can't ask for the passwords.
+password="$(openssl rand -hex 16)"
+user_hash="$(openssl passwd -6 "$password")"
+grub_hash="$(printf '%s\n%s\n' "$password" "$password" | grub2-mkpasswd-pbkdf2 | grep -o 'grub\.pbkdf2\..*')"
+
+# Answer only what has no usable default on this host: DHCP gives it no domain
+# name, its network is already set up, and the administrator is a site choice.
+rc=0
+simp config --disable-queries --force-defaults \
+  cli::simp::scenario=simp \
+  cli::network::hostname=puppet.simp.test \
+  cli::network::set_up_nic=false \
+  cli::local_priv_user=simpadmin \
+  "cli::local_priv_user_password=${user_hash}" \
+  "simp_grub::password=${grub_hash}" \
+  > /root/simp_config_test.log 2>&1 < /dev/null || rc=$?
+echo "$rc" > /root/simp_config_test.rc
+sync
+
+echo 'simp-ks-report: end' > /dev/ttyS1

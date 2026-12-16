@@ -1,8 +1,8 @@
 # Lint the EL kickstarts, then kickstart a libvirt VM with each of them.
 #
-# The installs use the AlmaLinux mirrors, EPEL and the OpenVox repositories,
-# so the weekly run also catches changes in those.  RHEL can't be installed
-# here (it needs a subscription), so it has to be tested by hand.
+# The installs use the AlmaLinux mirrors, EPEL, and the OpenVox and SIMP
+# repositories, so the weekly run also catches changes in those.  RHEL can't
+# be installed here (it needs a subscription), so it has to be tested by hand.
 name: Kickstart
 
 on:
@@ -46,7 +46,7 @@ jobs:
         run: spec/kickstart/lint.sh "$RUNNER_TEMP/venv/bin/ksvalidator"
 
   install:
-    name: "EL${{ matrix.version }} ${{ matrix.role }} (${{ matrix.firmware }}${{ matrix.fips && ', FIPS' || '' }}${{ matrix.disk == 'encrypted' && ', encrypted disk' || '' }})"
+    name: "EL${{ matrix.version }} ${{ matrix.role }} (${{ matrix.firmware }}${{ matrix.fips && ', FIPS' || '' }}${{ matrix.disk == 'encrypted' && ', encrypted disk' || '' }}${{ matrix.simp_repo && ', SIMP repository' || '' }})"
     needs: lint
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -64,6 +64,15 @@ jobs:
           - role: server
             firmware: bios
             fips: false
+          # Install the SIMP packages from the `unstable` channel.  EL10 isn't
+          # supported as a SIMP server yet (SIMP can't manage Kea, its DHCP
+          # server), so its job covers a server without a SIMP repository.
+          - version: '8'
+            role: server
+            simp_repo: true
+          - version: '9'
+            role: server
+            simp_repo: true
           # EL8's shim hangs under the runner's OVMF ("efi_update_mem_attrs:
           # addr is not page aligned") after a UEFI install, so the EL8 client
           # boots BIOS here.  EL8 UEFI installs work with Fedora's OVMF.
@@ -114,6 +123,7 @@ jobs:
             -f '${{ matrix.firmware }}' \
             ${{ matrix.fips && '-F' || '' }} \
             ${{ matrix.disk == 'encrypted' && '-C' || '' }} \
+            ${{ matrix.simp_repo && format('-S https://packages.simp-project.com/unstable/el{0}', matrix.version) || '' }} \
             -o /var/lib/libvirt/images/simp-ks
       - name: Collect logs
         if: always()
