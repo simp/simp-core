@@ -14,7 +14,8 @@
 #   -C           Encrypt the disk (simp_disk_crypt on the installer command
 #                line).  The installed host must then boot unattended.  Only
 #                for clients: the host is checked through the report that the
-#                client bootstrap stand-in writes to its console.
+#                client bootstrap stand-in writes to its console.  Types a
+#                disk recovery passphrase when the installer asks for one.
 #   -S URL       Install the SIMP packages from this yum repository, check that
 #                they're installed, and run `simp config` on the installed host.
 #                Only for servers.  Without it, the server finds no SIMP
@@ -34,6 +35,8 @@
 #   BOOT_TIMEOUT     Seconds to wait for the installed host to boot
 #                    (default: 600)
 #   KEEP_VM          Set to 'yes' to keep the VM and disk image afterwards
+#   TYPE_RECOVERY    Set to 'no' to leave the disk recovery passphrase prompt
+#                    unanswered with -C, as an unattended install does
 #   KS_PORT          Port for the test kickstart/yum server (default: 8443)
 
 set -euo pipefail
@@ -96,11 +99,41 @@ chmod 0755 "$outdir"
 
 log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
+# The disk recovery passphrase to type (letters, digits and '-' only).
+recovery_pass='Kb7-Wm3-Xq9-Tz4-Hd'
+typist_pid=''
+
+# Wait for diskrecovery.sh's prompt on the installer's tty6, and answer it on
+# the VM's keyboard.
+type_recovery_pass() {
+  local char i _
+  local -a keys
+  until grep -q 'Asking for a disk recovery passphrase' "$1" 2>/dev/null; do
+    sleep 2
+  done
+  sleep 10
+  for _ in prompt retype; do
+    for ((i = 0; i < ${#recovery_pass}; i++)); do
+      char="${recovery_pass:i:1}"
+      case "$char" in
+        -) keys=(KEY_MINUS) ;;
+        [[:upper:]]) keys=(KEY_LEFTSHIFT "KEY_${char}") ;;
+        *) keys=("KEY_${char^^}") ;;
+      esac
+      virsh send-key "$name" --codeset linux "${keys[@]}" >/dev/null
+      sleep 0.3
+    done
+    virsh send-key "$name" --codeset linux KEY_ENTER >/dev/null
+    sleep 3
+  done
+}
+
 server_pid=''
 cleanup() {
   local rc=$?
   set +e
   [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null
+  [ -n "$typist_pid" ] && kill "$typist_pid" 2>/dev/null
   if [ "${KEEP_VM:-no}" != 'yes' ]; then
     virsh destroy "$name" >/dev/null 2>&1
     virsh undefine "$name" --nvram >/dev/null 2>&1
@@ -180,6 +213,10 @@ fi
 
 log "Installing ${name} (timeout: ${install_timeout} minutes)"
 log "Installer console: ${outdir}/install-ttyS0.log"
+if [ -n "$crypt" ] && [ "${TYPE_RECOVERY:-yes}" = 'yes' ]; then
+  type_recovery_pass "${consoledir}/ttyS0.log" &
+  typist_pid=$!
+fi
 install_rc=0
 virt-install \
   --name "$name" \
@@ -285,11 +322,12 @@ check() {
 }
 
 if [ -n "$crypt" ]; then
-  # guestfish can't open the encrypted disk, since its key is only inside it
-  # (and in its initramfs).  Check that the disk is encrypted, and check the
-  # running host through the report that the bootstrap stand-in
-  # (files/bootstrap_simp_client) writes to the console.  Booting to a login
-  # prompt above showed that the host unlocks the disk unattended.
+  # guestfish can't inspect the encrypted disk without its key (inside it and
+  # its initramfs) or a recovery passphrase, which isn't always set.  Check that
+  # the disk is encrypted, and check the running host through the report that
+  # the bootstrap stand-in (files/bootstrap_simp_client) writes to the console.
+  # Booting to a login prompt above showed that the host unlocks the disk
+  # unattended.
   partitions="$(guestfish --ro -a "${outdir}/disk.qcow2" run : list-partitions)"
   {
     echo 'run'
@@ -301,9 +339,27 @@ if [ -n "$crypt" ]; then
   cat "${outdir}/luks.txt"
   check 'the disk is encrypted' 'crypto_LUKS' "${outdir}/luks.txt"
 
+  # Unlock the disk from outside the host, as rescue mode does.
+  luks_partition="$(sed -n '/^\/dev\//h; /^crypto_LUKS$/ { g; p; }' "${outdir}/luks.txt")"
+  if printf '%s\n' "$recovery_pass" | guestfish --ro --keys-from-stdin \
+      -a "${outdir}/disk.qcow2" run : luks-open-ro "$luks_partition" recovery \
+      > "${outdir}/recovery.txt" 2>&1; then
+    echo 'unlocked' >> "${outdir}/recovery.txt"
+  fi
+  cat "${outdir}/recovery.txt"
+
   sed -n 's/\r$//; s/^.*simp-ks-report: //p' "${outdir}/boot-ttyS1.log" > "${outdir}/inspect.txt"
   check 'the host reported on itself' '^end$'
   check 'SELinux is enforcing on the running host' '^selinux_mode=Enforcing'
+  if [ "${TYPE_RECOVERY:-yes}" = 'yes' ]; then
+    check 'the recovery passphrase unlocks the disk' '^unlocked$' "${outdir}/recovery.txt"
+    check 'no recovery passphrase warning was recorded' '^postinstall=none$'
+  else
+    check 'the missing recovery passphrase was recorded' \
+      '^postinstall=WARNING: the disk recovery passphrase was NOT set'
+  fi
+  check 'the recovery script and its password policy were removed' \
+    '^recovery_files_left=none$'
   # One entry for the volume, with the key file, and without 'discard'.
   check 'crypttab has one entry' '^1$' <(grep -c '^crypttab=' "${outdir}/inspect.txt")
   check 'crypttab unlocks the disk with the key file' \
