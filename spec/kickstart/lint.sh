@@ -86,7 +86,7 @@ for version in "${versions[@]}"; do
     if [ "$urls" != 1 ]; then
       echo "FAIL: ${name}: has ${urls} 'url' lines; expected 1"
       rc=1
-    elif ! grep -E '^url ' "$cfg" | grep -qE "/${version}/x86_64( |$)"; then
+    elif ! grep -qE "^url .*/${version}/x86_64( |$)" "$cfg"; then
       echo "FAIL: ${name}: the 'url' is not for EL${version}"
       rc=1
     fi
@@ -193,7 +193,7 @@ PY
 
     # The %pre script must pass this file's EL version to repodetect.sh;
     # skip commented-out calls.
-    if ! cat "${scripts[@]}" | grep -qE "^[^#]*repodetect\.sh '${version}'"; then
+    if ! grep -qE "^[^#]*repodetect\.sh '${version}'" "${scripts[@]}"; then
       echo "FAIL: ${name}: does not run repodetect.sh for EL${version}"
       rc=1
     fi
