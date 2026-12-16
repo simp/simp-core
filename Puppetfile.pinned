@@ -15,6 +15,10 @@
 #   the result. The "simp.spec dependencies" PR check fails until you do.
 #   Automated dependency PRs (Renovate) can't run the task, so push the
 #   regenerated spec to their branch before merging them.
+# * After changing an external (non-SIMP) module in this file, also run
+#   `bundle exec rake puppetfile:sync_branches` to make the same change in
+#   `Puppetfile.branches`, and commit the result. The "Puppetfile checks" PR
+#   check fails until you do.
 #
 # ** NOTE: External (non-SIMP) modules are always pinned to the version intended
 #    for the next SIMP release (7.0.0)

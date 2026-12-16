@@ -1,4 +1,30 @@
+require_relative 'puppetfile_sync'
+
 namespace :puppetfile do
+  desc <<~DESC
+    Move the external modules in Puppetfile.branches to their Puppetfile.pinned versions
+
+    Updates every entry that Puppetfile.branches fixes to a :tag or :ref.
+    Entries that track a :branch are left alone. Run this after changing an
+    external module in Puppetfile.pinned.
+  DESC
+  task :sync_branches do
+    base_dir = File.dirname(__dir__)
+    pinned = File.join(base_dir, 'Puppetfile.pinned')
+    branches = File.join(base_dir, 'Puppetfile.branches')
+
+    drift = PuppetfileSync.drift(pinned, branches)
+    if drift.empty?
+      puts "#{branches} is up to date"
+    else
+      File.write(branches, PuppetfileSync.sync(pinned, branches))
+      drift.each { |name, change| puts "#{name}: #{change[:from].last} -> #{change[:to].last}" }
+      puts "Updated #{branches}"
+    end
+  rescue PuppetfileSync::Error => e
+    abort "puppetfile:sync_branches: #{e.message}"
+  end
+
   desc <<-EOM
   Check the deployment status of a specific item from the puppetfile.
 
