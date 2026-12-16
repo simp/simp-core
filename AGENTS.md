@@ -23,6 +23,7 @@ bundle exec rake deps:clean           # Remove checked-out dependencies
 # Module status checks (queries the GitHub and Puppet Forge APIs; set GITHUB_TOKEN, e.g. $(gh auth token))
 bundle exec rake puppetfile:check     # Check all pinned modules against GitHub/Forge
 bundle exec rake puppetfile:check_module[module_name]  # Check a single module
+bundle exec rake puppetfile:sync_branches  # Copy external module versions from Puppetfile.pinned to Puppetfile.branches
 
 # Build artifacts
 bundle exec rake pkg:build_clean      # Remove built RPM/ISO artifacts

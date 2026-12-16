@@ -1,5 +1,6 @@
 require 'json'
 require 'spec_helper'
+require_relative '../../rakelib/puppetfile_sync'
 
 describe 'Puppetfile Validation' do
   top_dir = File.absolute_path(File.join(__dir__, '..', '..'))
@@ -48,5 +49,12 @@ describe 'Puppetfile Validation' do
         expect(duplicate_refs).to be_empty, "Duplicate :git sources found:\n#{JSON.pretty_generate(duplicate_refs)}"
       end
     end
+  end
+
+  it 'should have the same external module versions in Puppetfile.branches as in Puppetfile.pinned' do
+    drift = PuppetfileSync.drift(File.join(top_dir, 'Puppetfile.pinned'), File.join(top_dir, 'Puppetfile.branches'))
+    changes = drift.map { |name, change| "  #{name}: #{change[:from].last} in branches, #{change[:to].last} in pinned" }
+
+    expect(drift).to be_empty, "Run `bundle exec rake puppetfile:sync_branches` and commit the result:\n#{changes.join("\n")}"
   end
 end
