@@ -18,13 +18,13 @@ on:
           Example: simp-el9-build
         required: true
       ruby_version:
-        description: "Default Ruby version build arg (3.2 = OpenVox 8, 4.0 = OpenVox 9)"
+        description: "Default Ruby version build arg (4.0 = OpenVox 9, 3.2 = OpenVox 8)"
         required: true
         type: choice
-        default: "3.2"
+        default: "4.0"
         options:
-          - "3.2"
           - "4.0"
+          - "3.2"
       container_tag:
         description: "Optional extra tag (latest + a YYYYMMDD date tag are always applied)"
         required: false

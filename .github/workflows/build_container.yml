@@ -19,7 +19,7 @@ on:
         description: "Default Ruby version build arg (ignored by Beaker images)"
         required: false
         type: string
-        default: "3.2"
+        default: "4.0"
       ref:
         description: "Branch, tag, or SHA to build from"
         required: false
