@@ -13,13 +13,14 @@
 #
 #   diskrecovery.sh --network
 #
-# They have no other prompts and often run unattended, so the prompts then give
-# up after 2 minutes without input, and the install goes on.
+# They have no other prompts and often run unattended, so each prompt then gives
+# up when Enter isn't pressed within 2 minutes, and the install goes on.
 
 if [ "${1:-}" = '--network' ]; then
   simp_pw_hash=''
   grub_pw_hash=''
-  # bash's `read` gives up after this many seconds without a line of input.
+  # bash's `read` gives up when Enter isn't pressed within this many seconds.
+  # Typing doesn't restart the time.
   TMOUT=120
 
   # Puppet manages the password policy later, so only use the ISO's policy (see
@@ -56,7 +57,8 @@ EOF
     { echo "Asking for a disk recovery passphrase on tty6 (Alt+F6) for ${TMOUT} seconds." > /dev/console; } 2>/dev/null
     exec < /dev/tty6 > /dev/tty6 2>&1
     chvt 6
-    trap 'rm -f "$recovery_policy"; chvt 1' EXIT
+    # Leave the result on the screen for a moment.
+    trap 'rm -f "$recovery_policy"; sleep 5; chvt 1' EXIT
   else
     exec < /dev/null
   fi
@@ -82,12 +84,13 @@ if [ -f /etc/.cryptcreds ]; then
     echo "disk. The system does not ask for it when it boots."
     echo "Press Enter at the first prompt to skip this."
     if [ -n "${TMOUT:-}" ]; then
-      echo "Without any input, the install continues without one after ${TMOUT} seconds."
+      echo "Press Enter within ${TMOUT} seconds at each prompt, or the install continues"
+      echo "without one."
     fi
     echo "The passphrase must have:"
     echo "$simp_pw_rules"
     while true; do
-      # A failed read means no usable console, or no input in time: stop asking
+      # A failed read means no usable console, or no Enter in time: stop asking
       # and warn below.
       IFS= read -rs -p 'Disk recovery passphrase: ' recovery_pw || break; echo
       [ -n "$recovery_pw" ] || break
