@@ -274,6 +274,7 @@ done
 
 if command -v shellcheck >/dev/null; then
   if shellcheck "${repo_root}/spec/kickstart/run_install.sh" "${repo_root}/spec/kickstart/lint.sh" \
+      "${repo_root}/spec/kickstart/build_test_iso.sh" \
       "${repo_root}/spec/kickstart/files/bootstrap_simp_client" \
       "${repo_root}/spec/kickstart/files/simp_config_test"; then
     echo "ok:   shellcheck spec/kickstart"

@@ -3,7 +3,9 @@
 # kickstart test has no SIMP server to bootstrap against.
 #
 # It also reports on the running host on its serial console (ttyS1), which
-# run_install.sh reads when it can't open the disk (an encrypted disk).
+# run_install.sh reads when it can't open the disk (an encrypted disk) or when
+# the host was installed from the ISO.  The tests of encrypted servers and of the
+# ISO kickstarts install it only for this report.
 echo 'SIMP client bootstrap stand-in ran' > /root/simp_client_bootstrap_test
 
 # The login prompt starts on ttyS1 during the boot, and what a file descriptor
@@ -15,13 +17,18 @@ report() {
 }
 
 {
-  rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}\n' openvox-agent || :
+  rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}\n' openvox-agent openvox-server simp simp-adapter || :
   echo "crypto_policy=$(cat /etc/crypto-policies/config 2>/dev/null)"
   echo "fips_enabled=$(cat /proc/sys/crypto/fips_enabled 2>/dev/null)"
   echo "selinux=$(sed -n 's/^SELINUX=//p' /etc/selinux/config)"
   echo "selinux_mode=$(getenforce 2>/dev/null)"
   echo "bootstrap_test=$(cat /root/simp_client_bootstrap_test 2>/dev/null)"
   echo "openvox_version=$(/opt/puppetlabs/bin/puppet --version 2>/dev/null)"
+  echo "simp_not_installed=$(test -f /root/SIMP_NOT_INSTALLED && echo yes || echo no)"
+  echo "iso_install=$(test -f /etc/simp/.iso_install && echo yes || echo no)"
+  # Hashes of random passwords that run_install.sh made for this test.
+  echo "simp_password=$(sed -n 's/^simp:\([^:]*\):.*/\1/p' /etc/shadow)"
+  echo "grub_password=$(sed -n 's/^GRUB2_PASSWORD=//p' /boot/grub2/user.cfg /boot/efi/EFI/*/user.cfg 2>/dev/null | sort -u)"
   sed -n 's/^[^#]/crypttab=&/p' /etc/crypttab 2>/dev/null
   if [ -s /root/postinstall.err ]; then
     sed 's/^/postinstall=/' /root/postinstall.err
@@ -35,6 +42,13 @@ report() {
   done
   echo "recovery_files_left=${left:-none}"
 } 2>&1 | report
+
+# dvd/auto.cfg sets up repositories on the host's own disk.
+if [ -f /etc/yum.repos.d/simp_filesystem.repo ]; then
+  output="$(dnf -q makecache 2>&1)"
+  echo "dnf_makecache=$?
+$(echo "$output" | tail -n 5)" | report
+fi
 
 # kdump.service can still be starting, or waiting to start, this early in the
 # boot.  A unit that is waiting to start is 'inactive', and has a job.

@@ -1,4 +1,6 @@
-# Lint the EL kickstarts, then kickstart a libvirt VM with each of them.
+# Lint the EL kickstarts, then kickstart a libvirt VM with each of them: the
+# network kickstarts from a test server, and the ISO kickstarts (ks/dvd/) from a
+# small stand-in for the SIMP ISO (see spec/kickstart/build_test_iso.sh).
 #
 # The installs use the AlmaLinux mirrors, EPEL, and the OpenVox and SIMP
 # repositories, so the weekly run also catches changes in those.  RHEL can't
@@ -46,7 +48,7 @@ jobs:
         run: spec/kickstart/lint.sh "$RUNNER_TEMP/venv/bin/ksvalidator"
 
   install:
-    name: "EL${{ matrix.version }} ${{ matrix.role }} (${{ matrix.firmware }}${{ matrix.fips && ', FIPS' || '' }}${{ matrix.disk == 'encrypted' && ', encrypted disk' || '' }}${{ matrix.simp_repo && ', SIMP repository' || '' }})"
+    name: "EL${{ matrix.version }} ${{ matrix.role }} (${{ matrix.firmware }}${{ matrix.fips && ', FIPS' || '' }}${{ matrix.disk == 'encrypted' && ', encrypted disk' || '' }}${{ matrix.simp_repo && ', SIMP repository' || '' }}${{ matrix.iso && ', ISO' || '' }})"
     needs: lint
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -96,6 +98,59 @@ jobs:
             disk: encrypted
             firmware: uefi
             fips: true
+          - version: '8'
+            role: server
+            disk: encrypted
+            firmware: bios
+            fips: true
+          - version: '9'
+            role: server
+            disk: encrypted
+            firmware: uefi
+            fips: true
+          - version: '10'
+            role: server
+            disk: encrypted
+            firmware: uefi
+            fips: true
+          # The ISO kickstarts: dvd/min.cfg (client) and dvd/auto.cfg (server),
+          # with an encrypted disk, as the ISO's default menu entries install.
+          - version: '8'
+            role: client
+            disk: encrypted
+            firmware: bios
+            fips: true
+            iso: true
+          - version: '9'
+            role: client
+            disk: encrypted
+            firmware: uefi
+            fips: true
+            iso: true
+          - version: '10'
+            role: client
+            disk: encrypted
+            firmware: uefi
+            fips: true
+            iso: true
+          - version: '8'
+            role: server
+            disk: encrypted
+            firmware: bios
+            fips: true
+            iso: true
+          - version: '9'
+            role: server
+            disk: encrypted
+            firmware: bios
+            fips: true
+            iso: true
+          - version: '10'
+            role: server
+            disk: encrypted
+            firmware: bios
+            fips: true
+            iso: true
     steps:
       - uses: actions/checkout@v7
       - name: Enable KVM
@@ -109,10 +164,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libvirt-daemon-system qemu-system-x86 qemu-utils ovmf virtinst \
-            libguestfs-tools
+            libguestfs-tools xorriso
           sudo systemctl start libvirtd
           sudo virsh net-start default 2>/dev/null || :
           sudo virsh net-list --all
+      - name: Build the test ISO
+        if: matrix.iso
+        run: |
+          df -h /
+          sudo spec/kickstart/build_test_iso.sh \
+            -v '${{ matrix.version }}' \
+            -r '${{ matrix.role }}' \
+            -o /var/lib/libvirt/images/simp-ks-test.iso
       # QEMU runs as libvirt-qemu, which can't reach the workspace under
       # /home/runner, so the VM's files go in libvirt's image directory.
       - name: Kickstart and check the host
@@ -124,6 +187,7 @@ jobs:
             ${{ matrix.fips && '-F' || '' }} \
             ${{ matrix.disk == 'encrypted' && '-C' || '' }} \
             ${{ matrix.simp_repo && format('-S https://packages.simp-project.com/unstable/el{0}', matrix.version) || '' }} \
+            ${{ matrix.iso && '-I /var/lib/libvirt/images/simp-ks-test.iso' || '' }} \
             -o /var/lib/libvirt/images/simp-ks
       - name: Collect logs
         if: always()
@@ -137,7 +201,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: kickstart-el${{ matrix.version }}-${{ matrix.role }}-${{ matrix.disk }}
+          name: kickstart-el${{ matrix.version }}-${{ matrix.role }}-${{ matrix.disk }}${{ matrix.iso && '-iso' || '' }}
           path: |
             ${{ runner.temp }}/ks/*.log
             ${{ runner.temp }}/ks/*.cfg
