@@ -143,7 +143,7 @@ Requires: pupmod-simp-simplib >= 7.2.4
 Recommends: pupmod-simp-simplib < 8.0.0
 Requires: pupmod-simp-ssh >= 12.1.0
 Recommends: pupmod-simp-ssh < 13.0.0
-Requires: pupmod-simp-sssd >= 11.2.0
+Requires: pupmod-simp-sssd >= 11.3.0
 Recommends: pupmod-simp-sssd < 12.0.0
 Requires: pupmod-simp-stunnel >= 10.0.1
 Recommends: pupmod-simp-stunnel < 11.0.0
