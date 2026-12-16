@@ -1,4 +1,5 @@
-# Build from AlmaLinux 10.
+# Build from AlmaLinux 10.1. The FROM line also sets the release that
+# 00_setup_pinned_repos.sh pins the repos to; see "Pinned release" in README.md.
 #
 # To build using docker, run:
 #
@@ -23,7 +24,7 @@
 # docker run -v $PWD/ISO:/ISO:Z -it <container ID>
 # ```
 
-FROM almalinux:10.0
+FROM almalinux:10.1
 ENV container docker
 ARG ruby_version=4.0
 
@@ -34,7 +35,7 @@ ADD scripts/el10/* /root/build_scripts/
 WORKDIR /root/build_scripts
 RUN chmod +x *
 
-RUN ./00_setup_vault.sh
+RUN ./00_setup_pinned_repos.sh
 RUN ./00_system_prep.sh
 RUN ./minimize_package_installs.sh
 RUN ./05_selinux.sh
@@ -43,6 +44,7 @@ RUN ./user.sh
 RUN ./install_mise.sh
 RUN ./mise.sh build_user "$ruby_version"
 RUN ./prime_ruby.sh
+RUN ./verify_repos.sh
 RUN ./package_cleanup.sh
 RUN rm -rf /root/build_scripts
 

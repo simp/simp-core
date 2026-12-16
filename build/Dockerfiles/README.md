@@ -25,8 +25,9 @@ family uses it. In summary:
 | `el*/00_system_prep.sh` | Install dnf config-manager, bake in minimization settings, rebuild rpmdb, install yum-utils | both |
 | `common/beaker_packages.sh` | Install the baseline userland a Beaker node needs | Beaker SUT |
 | `common/container_safe_services.sh` | Install a systemd unit that strips container-incompatible directives from unit files | Beaker SUT |
-| `el*/00_setup_vault.sh` | Pin repos to AlmaLinux Vault at the oldest point release for a stable library floor | ISO build |
-| `el*/05_selinux.sh` | Downgrade to the vault baseline and install SELinux policy/tooling | ISO build |
+| `el*/00_setup_pinned_repos.sh` | Pin the AlmaLinux repos to the base image's minor release | ISO build |
+| `el*/05_selinux.sh` | Match the installed packages to the pinned repos and install SELinux policy/tooling | ISO build |
+| `common/verify_repos.sh` | Fail the build if any repo other than the pinned ones, EPEL and mise is enabled | ISO build |
 | `el*/10_dev_packages.sh` | Install the full ISO/RPM build toolchain | ISO build |
 | `common/user.sh` | Create the `build_user` build account | ISO build |
 | `el*/install_mise.sh` | Install [mise](https://mise.jdx.dev) system-wide (per-release repo setup) | ISO build |
@@ -35,6 +36,24 @@ family uses it. In summary:
 
 All scripts use `set -euo pipefail` so a failing step aborts the image build
 instead of silently producing a broken image.
+
+## Pinned release
+
+The ISO build images are pinned to one AlmaLinux minor release, so that the
+RPMs they build also work on hosts that are a release or two behind:
+
+| Image | Release | Packages from |
+|---|---|---|
+| EL8 | 8.10 (the last EL8 minor release) | `repo.almalinux.org` |
+| EL9 | 9.7 | `vault.almalinux.org` |
+| EL10 | 10.1 | `vault.almalinux.org` |
+
+The pin covers about the last year of releases. Move it forward as new minor
+releases ship by changing the `FROM` line of the Dockerfile (and this table);
+the repos follow it. The release has to be in the Vault, so the current EL9 or
+EL10 minor release can't be used.
+
+EPEL and mise aren't pinned.
 
 ## Building
 
