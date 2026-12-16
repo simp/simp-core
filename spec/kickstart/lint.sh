@@ -10,8 +10,10 @@
 #   `url` for its EL version, and runs repodetect.sh for its EL version.
 # - Checks that the EL8 and EL9 .cfg files differ from EL10's only in the
 #   version.
-# - Checks that EL8's and EL9's diskdetect.sh and repodetect.sh are symlinks
-#   to EL10's, since they support all of them.
+# - Checks that EL8's and EL9's diskdetect.sh, diskrecovery.sh and
+#   repodetect.sh are symlinks to EL10's, since they support all of them.
+# - Checks that diskrecovery.sh has the same password policy and rules as the
+#   ISO kickstarts.
 # - Validates each ISO kickstart (ks/dvd/*.cfg) with ksvalidator -i, which
 #   reads its ISO-only %include files (each must exist), checks that it runs
 #   repodetect.sh for its EL version, and checks the shell syntax of each
@@ -119,10 +121,12 @@ for version in "${versions[@]}"; do
   : > "${real}/install/part-include"
   : > "${real}/install/repo-include"
   cp -RL "$dvd" "${real}/dvd"
+  cp -L "${dvd}/../diskrecovery.sh" "${real}/"
   # /tmp first: the copy itself may be under /tmp.
   find "${real}/dvd" -type f -exec sed -i \
     -e "s#^\([[:space:]]*%include[[:space:]]\{1,\}\)/tmp/#\1${real}/install/#" \
-    -e "s#/mnt/install/repo/ks/dvd/#${real}/dvd/#" {} +
+    -e "s#/mnt/install/repo/ks/dvd/#${real}/dvd/#" \
+    -e "s#^\(%include \)/mnt/install/repo/ks/diskrecovery#\1${real}/diskrecovery#" {} +
 
   for cfg in "${real}/dvd"/*.cfg; do
     name="EL${version}/dvd/$(basename "$cfg")"
@@ -137,11 +141,11 @@ for version in "${versions[@]}"; do
       continue
     fi
 
-    # %pre checks password_params, and %post includes it again.  disk_recovery
+    # %pre checks password_params, and %post includes it again.  diskrecovery.sh
     # reads the hashes that simp_password and grub_password unset: after them,
     # it would stop an unattended install at its prompt.
-    order="$(sed -nE 's#^[[:space:]]*%include .*/include/(simp_user|password_params|disk_recovery|simp_password|grub_password)[[:space:]]*$#\1#p' "$cfg" | tr '\n' ' ')"
-    expected='password_params simp_user password_params disk_recovery simp_password grub_password '
+    order="$(sed -nE 's#^[[:space:]]*%include .*/(simp_user|password_params|diskrecovery\.sh|simp_password|grub_password)[[:space:]]*$#\1#p' "$cfg" | tr '\n' ' ')"
+    expected='password_params simp_user password_params diskrecovery.sh simp_password grub_password '
     if [ "$order" != "$expected" ]; then
       echo "FAIL: ${name}: the password includes are missing or out of order"
       echo "      expected: ${expected}"
@@ -214,7 +218,7 @@ PY
   done
 done
 
-for script in diskdetect.sh repodetect.sh; do
+for script in diskdetect.sh diskrecovery.sh repodetect.sh; do
   reference="$(ks_dir "$newest")/${script}"
   for version in "${versions[@]}"; do
     [ "$version" = "$newest" ] && continue
@@ -226,7 +230,7 @@ for script in diskdetect.sh repodetect.sh; do
   done
 
   if command -v shellcheck >/dev/null; then
-    if shellcheck -s sh "$reference"; then
+    if shellcheck "$reference"; then
       echo "ok:   shellcheck ${script}"
     else
       rc=1
@@ -234,8 +238,28 @@ for script in diskdetect.sh repodetect.sh; do
   fi
 done
 
+# policy FILE: the pwquality.conf settings in FILE
+policy() { sed -n '/^ *cat <<EOF > .*/,/^EOF$/ { /EOF/d; p; }' "$1"; }
+# rules FILE: the password rules that FILE shows
+rules() { sed -n "/^ *simp_pw_rules='/,/'\$/p" "$1" | sed 's/^ *simp_pw_rules=//'; }
+
+recovery="$(ks_dir "$newest")/diskrecovery.sh"
+simp_user="$(ks_dir "$newest")/dvd/include/simp_user"
+if [ -z "$(policy "$recovery")" ] || [ "$(policy "$recovery")" != "$(policy "$simp_user")" ]; then
+  echo "FAIL: diskrecovery.sh and dvd/include/simp_user have different password policies"
+  rc=1
+fi
+for version in "${versions[@]}"; do
+  for cfg in "$(ks_dir "$version")"/dvd/*.cfg; do
+    if [ -z "$(rules "$recovery")" ] || [ "$(rules "$recovery")" != "$(rules "$cfg")" ]; then
+      echo "FAIL: diskrecovery.sh and EL${version}/dvd/$(basename "$cfg") show different password rules"
+      rc=1
+    fi
+  done
+done
+
 # The ISO include files that don't differ between EL versions.
-for include in disk_recovery fips_check grub_password luks_keyfile mount_source \
+for include in fips_check grub_password luks_keyfile mount_source \
     password_params print_functions simp_password simp_user; do
   reference="$(ks_dir "$newest")/dvd/include/${include}"
   for version in "${versions[@]}"; do
