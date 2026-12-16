@@ -1,8 +1,66 @@
-# Shell code for the chroot %post in auto.cfg and min.cfg, pulled in with
-# %include. It expects stdin/stdout/stderr on /dev/tty6, and runs in bash.
-# The kickstart includes simp_user (the pwquality policy) and password_params
-# and sets simp_pw_rules first. It includes this before simp_password and
-# grub_password, which unset the variables this reads.
+#!/bin/bash
+#
+# diskrecovery.sh - ask for a disk recovery passphrase and add it to the disk
+#
+# The ISO kickstarts (dvd/auto.cfg and dvd/min.cfg) pull this into their chroot
+# %post with %include.  They send stdin/stdout/stderr to /dev/tty6, include
+# simp_user (the pwquality policy) and password_params, and set simp_pw_rules
+# first.  They include this before simp_password and grub_password, which unset
+# the variables this reads.
+#
+# The network kickstarts (pupclient_x86_64.cfg and simp_server_x86_64.cfg)
+# fetch it from the kickstart server and run it in the installed system:
+#
+#   diskrecovery.sh --network
+#
+# They have no other prompts and often run unattended, so the prompts then give
+# up after 2 minutes without input, and the install goes on.
+
+if [ "${1:-}" = '--network' ]; then
+  simp_pw_hash=''
+  grub_pw_hash=''
+  # bash's `read` gives up after this many seconds without a line of input.
+  TMOUT=120
+
+  # Puppet manages the password policy later, so only use the ISO's policy (see
+  # dvd/include/simp_user) for this passphrase, and don't leave it on the host.
+  recovery_policy='/etc/security/pwquality.conf.d/simp-diskrecovery.conf'
+  trap 'rm -f "$recovery_policy"' EXIT
+  mkdir -p "${recovery_policy%/*}"
+  cat <<EOF > "$recovery_policy"
+difok = 4
+minlen = 15
+dcredit = -1
+ucredit = -1
+lcredit = -1
+ocredit = -1
+minclass = 3
+maxrepeat = 2
+maxclassrepeat = 3
+maxsequence = 4
+gecoscheck = 1
+usercheck = 1
+retry = 3
+enforce_for_root
+EOF
+  simp_pw_rules='  - at least 15 characters
+  - an uppercase letter, a lowercase letter, a digit and a symbol
+  - no more than 2 identical characters in a row
+  - no more than 3 characters of the same class in a row (e.g. 4 lowercase letters)
+  - no sequence longer than 4 characters (e.g. abcde or 12345)
+  - not the user name'
+
+  # The installer uses the main console, so ask on another one.  Without it,
+  # `read` fails and the warning below is recorded.
+  if [ -f /etc/.cryptcreds ] && { : < /dev/tty6; } 2>/dev/null; then
+    { echo "Asking for a disk recovery passphrase on tty6 (Alt+F6) for ${TMOUT} seconds." > /dev/console; } 2>/dev/null
+    exec < /dev/tty6 > /dev/tty6 2>&1
+    chvt 6
+    trap 'rm -f "$recovery_policy"; chvt 1' EXIT
+  else
+    exec < /dev/null
+  fi
+fi
 
 # diskdetect.sh encrypts the disk with a random key that is never shown. The
 # host unlocks itself with that key (/etc/.cryptcreds), but rescue mode asks
@@ -12,7 +70,7 @@
 if [ -f /etc/.cryptcreds ]; then
   recovery_set=''
   recovery_pause=''
-  # luks_keyfile wrote this crypttab entry: <name> UUID=<uuid> <key file> ...
+  # The kickstart wrote this crypttab entry: <name> UUID=<uuid> <key file> ...
   recovery_uuid=$(awk '$3 == "/etc/.cryptcreds" { sub(/^UUID=/, "", $2); print $2; exit }' /etc/crypttab)
   recovery_dev="/dev/disk/by-uuid/${recovery_uuid}"
 
@@ -23,10 +81,14 @@ if [ -f /etc/.cryptcreds ]; then
     echo "Set a disk recovery passphrase. Rescue mode needs it to unlock the encrypted"
     echo "disk. The system does not ask for it when it boots."
     echo "Press Enter at the first prompt to skip this."
-    echo "The passphrase follows the 'simp' user's password rules. It must have:"
+    if [ -n "${TMOUT:-}" ]; then
+      echo "Without any input, the install continues without one after ${TMOUT} seconds."
+    fi
+    echo "The passphrase must have:"
     echo "$simp_pw_rules"
     while true; do
-      # A failed read means no usable console: stop asking and warn below.
+      # A failed read means no usable console, or no input in time: stop asking
+      # and warn below.
       IFS= read -rs -p 'Disk recovery passphrase: ' recovery_pw || break; echo
       [ -n "$recovery_pw" ] || break
       IFS= read -rs -p 'Retype disk recovery passphrase: ' recovery_pw2 || break; echo
