@@ -47,16 +47,17 @@ The `SIMP_*_Build.dockerfile` builds support a `--build-arg` to set the default
 installed; the build arg only selects which is the global default:
 
 ```
-buildah build -t simp_build_el8_ruby40 --build-arg ruby_version=4.0 -f SIMP_EL8_Build.dockerfile
+buildah build -t simp_build_el8_ruby32 --build-arg ruby_version=3.2 -f SIMP_EL8_Build.dockerfile
 ```
 
-The default for this argument is `3.2`:
+The default for this argument is `4.0`:
 
-- Ruby **3.2** → OpenVox 8 (current)
-- Ruby **4.0** → OpenVox 9 (upcoming)
+- Ruby **4.0** → OpenVox 9 (SIMP 7, default)
+- Ruby **3.2** → OpenVox 8
 
 ## Pushing
 
 Images are published to the GitHub Container Registry (`ghcr.io`). If you build
-with `buildah`, push using `podman push --format=docker ...`. CI publishing is
-handled by `.github/workflows/build_containers.yml`.
+with `buildah`, push using `podman push --format=docker ...`. CI publishes
+all of the images with `.github/workflows/containers.yml`. To publish a single
+image by hand, run `.github/workflows/build_containers.yml`.
