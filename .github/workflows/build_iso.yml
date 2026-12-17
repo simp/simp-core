@@ -49,7 +49,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          repository: simp/simp-core
           ref: ${{ env.REF }}
           path: simp-core
 
@@ -165,7 +164,7 @@ jobs:
           SCRIPT
           podman cp build.sh simp-build:/tmp/build.sh
           podman exec simp-build su -l build_user -c \
-            "bash /tmp/build.sh '$GITHUB_SERVER_URL/simp/simp-core' '$REF' '$DIST_DIR'"
+            "bash /tmp/build.sh '$GITHUB_SERVER_URL/$GITHUB_REPOSITORY' '$REF' '$DIST_DIR'"
           df -h /
 
       - name: Collect the ISO
