@@ -66,6 +66,7 @@ jobs:
             echo "::error::The channel has simp '$channel', but $REF is '$spec'. Publish the channel for this release first."
             exit 1
           fi
+          echo "SIMP_VERSION=$spec" >> "$GITHUB_ENV"
 
       - name: Install OpenBolt
         run: |
@@ -124,6 +125,13 @@ jobs:
           podman run --rm --network host \
             -v "$PWD/bolt-pulp3/output:/output" -w /output "$BUILD_IMAGE" \
             bash -c 'bash ./_slim_repos.*.reposync.sh'
+          # The channel can be republished while this job runs
+          mirrored="$(podman run --rm -v "$PWD/bolt-pulp3/output:/output:ro" "$BUILD_IMAGE" \
+            bash -c "find /output/_download_path -type f -name 'simp-[0-9]*.rpm' -exec rpm -qp --nosignature --qf '%{VERSION}\n' {} +")"
+          if [ "$mirrored" != "$SIMP_VERSION" ]; then
+            echo "::error::Mirrored simp '$mirrored', expected '$SIMP_VERSION'. Did the channel change during the build?"
+            exit 1
+          fi
           for dir in bolt-pulp3/output/_download_path/*/*/; do
             echo "$dir $(find "$dir" -name '*.rpm' | wc -l)"
           done
