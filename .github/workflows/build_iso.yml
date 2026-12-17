@@ -1,0 +1,195 @@
+# Build the EL9 SIMP ISO and attach it to the run, so that anyone with a GitHub
+# account can download and test it.
+#
+# The base OS is AlmaLinux: RHEL media can't be redistributed.  The SIMP
+# packages come from the `unstable` channel on packages.simp-project.com, so
+# publish the channel for a release before building that release's ISO.  The
+# first step stops the build if the channel has a different `simp` version than
+# the ref being built.
+name: Build ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or branch to build (e.g. 7.0.0-alpha.4)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.ref }}
+  cancel-in-progress: true
+
+env:
+  REF: ${{ inputs.ref }}
+  DIST_DIR: build/distributions/RedHat/9/x86_64
+  BUILD_IMAGE: ghcr.io/simp/simp-el9-build:latest
+  SIMP_REPO: https://packages.simp-project.com/unstable/el9/
+  # The minor release has to match the base OS media named in
+  # bolt_pulp3_config.yaml.
+  DVD_URL: https://vault.almalinux.org/9.8/isos/x86_64/AlmaLinux-9.8-x86_64-dvd.iso
+  DVD_SHA256: 7a392bdc879afd159b30da39a356b7b26c1ddf618b01549164da9aadbc40d814
+  PULP_PORT: '8080'
+  BOLT_BIN: /opt/puppetlabs/bolt/bin
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: EL9 ISO
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.REF }}
+          path: simp-core
+
+      - name: Check that the channel has this release
+        run: |
+          df -h /
+          spec="$(sed -n 's/^Version:[[:space:]]*//p' simp-core/src/assets/simp/build/simp.spec)"
+          channel="$(podman run --rm "$BUILD_IMAGE" dnf -q repoquery \
+            --disablerepo='*' --repofrompath "simp-channel,$SIMP_REPO" \
+            --latest-limit 1 --qf '%{version}' simp)"
+          echo "simp.spec at $REF: $spec"
+          echo "$SIMP_REPO: $channel"
+          if [ -z "$spec" ] || [ "$spec" != "$channel" ]; then
+            echo "::error::The channel has simp '$channel', but $REF is '$spec'. Publish the channel for this release first."
+            exit 1
+          fi
+
+      - name: Install OpenBolt
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/openvox-release.deb" \
+            https://apt.voxpupuli.org/openvox8-release-ubuntu26.04.deb
+          sudo apt-get install -y "$RUNNER_TEMP/openvox-release.deb"
+          sudo apt-get update
+          sudo apt-get install -y openbolt libarchive-tools build-essential
+
+      - name: Download the AlmaLinux DVD
+        run: |
+          mkdir ISO
+          dvd="ISO/${DVD_URL##*/}"
+          curl -fL -C - --retry 10 --retry-all-errors --no-progress-meter -o "$dvd" "$DVD_URL"
+          echo "$DVD_SHA256  $dvd" | sha256sum -c
+          df -h /
+
+      - name: Start Pulp
+        run: |
+          git clone --depth 1 https://github.com/simp/bolt-pulp3
+          cd bolt-pulp3
+          git log -1 --oneline
+          "$BOLT_BIN/bolt" module install --force
+          "$BOLT_BIN/bundle" config set --local path vendor/bundle
+          "$BOLT_BIN/bundle" install
+          "$BOLT_BIN/bolt" plan run pulp3::in_one_container runtime=podman
+          curl -fsS --retry 60 --retry-delay 5 --retry-all-errors -o /dev/null \
+            "http://127.0.0.1:$PULP_PORT/pulp/api/v3/status/"
+
+      - name: Import the DVD's repositories into Pulp
+        run: |
+          mkdir media
+          bsdtar -xf "ISO/${DVD_URL##*/}" -C media BaseOS AppStream
+          chmod -R u+rwX media
+          for repo in BaseOS AppStream; do
+            # Where the config expects this repository inside the container
+            dir="$(sed -n "s|^ *url: file://\(/allowed_imports/.*/$repo\)/*\$|\1|p" \
+              "simp-core/$DIST_DIR/bolt_pulp3_config.yaml")"
+            [ -n "$dir" ] || { echo "::error::No $repo URL in bolt_pulp3_config.yaml"; exit 1; }
+            podman exec pulp mkdir -p "$dir"
+            podman cp "media/$repo/." "pulp:$dir/"
+          done
+          rm -rf media
+          df -h /
+
+      - name: Select the packages
+        run: |
+          cp "simp-core/$DIST_DIR/bolt_pulp3_config.yaml" bolt-pulp3/
+          cd bolt-pulp3
+          "$BOLT_BIN/bundle" exec "$BOLT_BIN/ruby" ./slim-pulp-repo-copy.rb \
+            -f bolt_pulp3_config.yaml </dev/null
+
+      # The build image has `dnf reposync`; the runner doesn't.
+      - name: Mirror the selected packages
+        run: |
+          podman run --rm --network host \
+            -v "$PWD/bolt-pulp3/output:/output" -w /output "$BUILD_IMAGE" \
+            bash -c 'bash ./_slim_repos.*.reposync.sh'
+          for dir in bolt-pulp3/output/_download_path/*/*/; do
+            echo "$dir $(find "$dir" -name '*.rpm' | wc -l)"
+          done
+          (cd bolt-pulp3 && "$BOLT_BIN/bolt" plan run pulp3::in_one_container::destroy \
+            runtime=podman volumes=true force=true)
+          df -h /
+
+      - name: Build the ISO
+        run: |
+          podman run -d --name simp-build -v "$PWD/ISO:/ISO:ro" "$BUILD_IMAGE" sleep infinity
+          podman cp bolt-pulp3/output/_download_path simp-build:/tmp/
+          rm -rf bolt-pulp3/output/_download_path
+          podman exec simp-build chown -R build_user:build_user /tmp/_download_path
+
+          cat > build.sh <<'SCRIPT'
+          set -euo pipefail
+          cd ~/simp-core
+          git fetch "$1" "$2"
+          git checkout --detach FETCH_HEAD
+          git log -1 --oneline
+          bundle install
+          bundle list | grep simp-rake-helpers
+
+          mkdir -p "$3/yum_data/reposync/SimpRepos"
+          mv /tmp/_download_path/*/{BaseOS,AppStream} "$3/yum_data/reposync/"
+          mv /tmp/_download_path/*/* "$3/yum_data/reposync/SimpRepos/"
+
+          export SIMP_BUILD_prompt=no SIMP_BUILD_reposync_only=yes
+          export SIMP_BUILD_distro=RedHat,9,x86_64
+          bundle exec rake 'build:auto[/ISO,7.X]'
+          SCRIPT
+          podman cp build.sh simp-build:/tmp/build.sh
+          podman exec simp-build su -l build_user -c \
+            "bash /tmp/build.sh '$GITHUB_SERVER_URL/$GITHUB_REPOSITORY' '$REF' '$DIST_DIR'"
+          df -h /
+
+      - name: Collect the ISO
+        id: iso
+        run: |
+          podman cp "simp-build:/home/build_user/simp-core/$DIST_DIR/SIMP_ISO" out
+          cd out
+          ls -l
+          isos=(SIMP-*.iso)
+          if [ "${#isos[@]}" -ne 1 ] || [ ! -f "${isos[0]}" ]; then
+            echo "::error::Expected one ISO, found: ${isos[*]}"
+            exit 1
+          fi
+          iso="${isos[0]}"
+          sha256sum "$iso" | tee "$iso.sha256"
+          echo "path=$PWD/$iso" >> "$GITHUB_OUTPUT"
+          {
+            echo "### $iso"
+            echo "Built from \`$REF\` on ${DVD_URL##*/}."
+            echo '```'
+            cat "$iso.sha256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # `archive: false` uploads the file as it is, not in a zip, and names the
+      # artifact after it.
+      - name: Upload the ISO
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.iso.outputs.path }}
+          archive: false
+          if-no-files-found: error
+      - name: Upload the checksum
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.iso.outputs.path }}.sha256
+          archive: false
+          if-no-files-found: error
