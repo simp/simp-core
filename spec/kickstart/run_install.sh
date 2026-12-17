@@ -501,9 +501,10 @@ if [ -n "$iso" ]; then
   check 'the GRUB password is the one from the boot parameter' '^ok$' \
     <(grep -qxF "grub_password=${boot_pass_hash}" "${outdir}/inspect.txt" && echo ok)
   # The recovery passphrase is the only thing an unattended install leaves out.
+  # print_warn and print_err record the bare message, so count every line.
   check 'no unexpected warning was recorded' '^0$' \
-    <(grep -E '^postinstall=(WARNING|ERROR)' "${outdir}/inspect.txt" |
-      grep -cv 'the disk recovery passphrase was NOT set')
+    <(grep '^postinstall=' "${outdir}/inspect.txt" |
+      grep -Ecv '^postinstall=(none|WARNING: the disk recovery passphrase was NOT set|To set it after the install finishes, run: cryptsetup luksAddKey )')
 fi
 if [ "$role" = 'server' ]; then
   check 'openvox-server 9 is installed' '^openvox-server-9\.'
