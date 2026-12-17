@@ -128,6 +128,7 @@ BaseOS:
   - name: gssproxy
   - name: gzip
   - name: hdparm
+  - name: kdump-utils # the installer asks for it; kexec-tools doesn't require it
   - name: kexec-tools
   - name: lksctp-tools
   - name: libcurl
