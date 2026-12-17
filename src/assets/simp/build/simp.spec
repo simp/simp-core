@@ -1,6 +1,6 @@
 Summary: SIMP Full Install
 Name: simp
-Version: 7.0.0~alpha.3
+Version: 7.0.0~alpha.4
 Release: 1%{?dist}
 License: Apache License, Version 2.0
 Group: Applications/System
@@ -111,7 +111,7 @@ Requires: pupmod-simp-polkit >= 7.1.0
 Recommends: pupmod-simp-polkit < 8.0.0
 Requires: pupmod-simp-postfix >= 7.3.0
 Recommends: pupmod-simp-postfix < 8.0.0
-Requires: pupmod-simp-pupmod >= 13.2.0
+Requires: pupmod-simp-pupmod >= 13.2.1
 Recommends: pupmod-simp-pupmod < 14.0.0
 Requires: pupmod-simp-resolv >= 1.1.0
 Recommends: pupmod-simp-resolv < 2.0.0
@@ -163,8 +163,8 @@ Requires: pupmod-simp-vox_selinux >= 6.1.0
 Recommends: pupmod-simp-vox_selinux < 7.0.0
 # END GENERATED core
 # BEGIN GENERATED tooling: run `bundle exec rake simp_spec:update`; do not edit by hand
-Recommends: rubygem-simp-cli >= 8.1.0, rubygem-simp-cli < 9.0.0
-Recommends: rubygem-simp-cli-doc >= 8.1.0, rubygem-simp-cli-doc < 9.0.0
+Recommends: rubygem-simp-cli >= 8.1.1, rubygem-simp-cli < 9.0.0
+Recommends: rubygem-simp-cli-doc >= 8.1.1, rubygem-simp-cli-doc < 9.0.0
 Recommends: simp-adapter >= 2.3.1, simp-adapter < 3.0.0
 Recommends: simp-environment-skeleton >= 8.1.0, simp-environment-skeleton < 9.0.0
 Recommends: simp-gpgkeys >= 5.0.0, simp-gpgkeys < 6.0.0
@@ -261,8 +261,8 @@ Requires: pupmod-simp-nfs >= 9.0.2
 Requires: pupmod-simp-nm >= 0.5.0
 Requires: pupmod-simp-oath >= 1.1.0
 Requires: pupmod-simp-openscap >= 7.1.1
-Requires: pupmod-simp-simp_gitlab >= 1.2.4
-Requires: pupmod-simp-simp_grub >= 2.1.0
+Requires: pupmod-simp-simp_gitlab >= 1.2.5
+Requires: pupmod-simp-simp_grub >= 2.2.0
 Requires: pupmod-simp-simp_nfs >= 2.1.1
 Requires: pupmod-simp-simp_snmpd >= 4.1.0
 Requires: pupmod-simp-tpm2 >= 1.1.0
@@ -324,6 +324,34 @@ fi
 # Post uninstall stuff
 
 %changelog
+* Thu Dec 17 2026 Hazel Caballero <hazel@sicura.us> - 7.0.0~alpha.4-1
+- Updated the component versions from Puppetfile.pinned and metadata.json
+  - simp/ssh 12.1.0: the system crypto policy decides the ssh client's
+    ciphers and MACs, and the simp:defaults profile adds the SIMP-SSH crypto
+    sub-policy
+  - simp/krb5 9.0.0: a bare include only installs the client packages; the
+    simp:defaults profile restores the earlier behavior
+  - simp/useradd 5.0.0: the simp:defaults profile no longer manages
+    /etc/securetty, and chpasswd no longer hangs on EL10
+  - simp/pupmod 13.2.1: the simp:defaults profile no longer lists CBC cipher
+    suites for puppetserver
+  - simp/pam 9.8.0: can keep an existing authselect profile, and can restrict
+    root console logins to the ttys in /etc/securetty
+  - simp/sssd 11.3.0: no longer writes ipa_enable_dns_sites, which SSSD
+    rejects on EL9.8 and EL10.2
+  - simp/libreswan 5.3.0: the simp:defaults profile follows
+    simp_options::firewall instead of always adding firewall rules
+  - simp/simp_grub 2.2.0: warns when simp_grub::password overrides a GRUB
+    password set by the OS installer or grub2-setpassword
+  - simp/simp 13.0.2 and simp/simp_gitlab 1.2.5: allow simp/ssh 12, and
+    simp/simp allows simp/useradd 5
+  - rubygem-simp-cli 8.1.1: simp config rejects the placeholder hostname
+    puppet.change.me, and keeps an existing GRUB password by default
+  - simp-environment-skeleton 8.1.0: compliance_engine::enforcement lists set
+    in common.yaml or for a host are added to simp:defaults instead of
+    replacing it
+- Removed simp/simp_authselect from simp-extras; simp/pam covers what it did
+
 * Mon Dec 14 2026 Hazel Caballero <hazel@sicura.us> - 7.0.0~alpha.3-1
 - Updated the component versions from Puppetfile.pinned and metadata.json
   - simp/rngd 0.3.0: no longer reports a change on every Puppet run where
