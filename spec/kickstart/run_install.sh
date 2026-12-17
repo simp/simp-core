@@ -297,22 +297,43 @@ fi
 
 export LIBGUESTFS_BACKEND=direct
 
-# add_service SCRIPT SERVICE [GUESTFISH_OPTION...]: install these files/ on the
-# host's disk, and enable the service.  guestfish doesn't set SELinux labels, so
-# copy them from files of the same kind.
+# luks_partition: print the host's encrypted partition.
+luks_partition() {
+  local partition
+  for partition in $(guestfish --ro -a "${outdir}/disk.qcow2" run : list-partitions); do
+    if [ "$(guestfish --ro -a "${outdir}/disk.qcow2" run : vfs-type "$partition")" = 'crypto_LUKS' ]; then
+      echo "$partition"
+      return
+    fi
+  done
+  return 1
+}
+
+# add_service SCRIPT SERVICE [PASSPHRASE]: install these files/ on the host's
+# disk, and enable the service.  Give the passphrase of an encrypted disk.
+# guestfish doesn't set SELinux labels, so copy them from files of the same kind.
 add_service() {
-  local script="$1" service="$2"
-  shift 2
-  guestfish --rw "$@" -a "${outdir}/disk.qcow2" -i <<EOF
-copy-in ${script_dir}/files/${script} /usr/local/sbin
-copy-in ${script_dir}/files/${service} /etc/systemd/system
-chmod 0755 /usr/local/sbin/${script}
-chown 0 0 /usr/local/sbin/${script}
-chown 0 0 /etc/systemd/system/${service}
-copy-attributes /usr/bin/env /usr/local/sbin/${script} xattributes:true
-copy-attributes /usr/lib/systemd/system/multi-user.target /etc/systemd/system/${service} xattributes:true
-ln-s /etc/systemd/system/${service} /etc/systemd/system/multi-user.target.wants/${service}
-EOF
+  local script="$1" service="$2" passphrase="${3:-}" partition
+  local -a mount=(-i) commands=(
+    copy-in "${script_dir}/files/${script}" /usr/local/sbin
+    : copy-in "${script_dir}/files/${service}" /etc/systemd/system
+    : chmod 0755 "/usr/local/sbin/${script}"
+    : chown 0 0 "/usr/local/sbin/${script}"
+    : chown 0 0 "/etc/systemd/system/${service}"
+    : copy-attributes /usr/bin/env "/usr/local/sbin/${script}" xattributes:true
+    : copy-attributes /usr/lib/systemd/system/multi-user.target "/etc/systemd/system/${service}" xattributes:true
+    : ln-s "/etc/systemd/system/${service}" "/etc/systemd/system/multi-user.target.wants/${service}"
+  )
+  if [ -n "$passphrase" ]; then
+    # Mount the root volume (see diskdetect.sh) rather than inspect the disk
+    # with -i and --key: on some libguestfs builds (Ubuntu 26.04's) inspection
+    # fails on the /etc/crypttab options that the installer adds for kdump.
+    partition="$(luks_partition)" || { log "ERROR: no encrypted partition found"; exit 1; }
+    mount=(--keys-from-stdin)
+    commands=(run : luks-open "$partition" root : vg-activate-all true
+      : mount /dev/VolGroup00/RootVol / : "${commands[@]}")
+  fi
+  printf '%s\n' "$passphrase" | guestfish --rw "${mount[@]}" -a "${outdir}/disk.qcow2" "${commands[@]}"
 }
 
 # Nothing can log in to the host, so add a service for what has to run on it.
@@ -322,7 +343,7 @@ if [ -n "$simp_repo" ]; then
   add_service simp_config_test simp_config_test.service
 elif [ -n "$crypt" ] && [ "$role" = 'server' ] && [ -z "$iso" ]; then
   log "Adding the report service to the installed host"
-  add_service bootstrap_simp_client simp_client_bootstrap.service --key "all:key:${recovery_pass}"
+  add_service bootstrap_simp_client simp_client_bootstrap.service "$recovery_pass"
 fi
 
 # The installed host's kernel console is ttyS1 (see the kickstart's
@@ -406,9 +427,8 @@ if [ -n "$crypt" ]; then
 
   # Unlock the disk from outside the host, as rescue mode does.
   if [ -n "$recovery" ]; then
-    luks_partition="$(sed -n '/^\/dev\//h; /^crypto_LUKS$/ { g; p; }' "${outdir}/luks.txt")"
     if printf '%s\n' "$recovery_pass" | guestfish --ro --keys-from-stdin \
-        -a "${outdir}/disk.qcow2" run : luks-open-ro "$luks_partition" recovery \
+        -a "${outdir}/disk.qcow2" run : luks-open-ro "$(luks_partition)" recovery \
         > "${outdir}/recovery.txt" 2>&1; then
       echo 'unlocked' >> "${outdir}/recovery.txt"
     fi
