@@ -10,9 +10,23 @@ set -euo pipefail
 # The Dockerfile's FROM line sets the release.
 release="$(. /etc/os-release && echo "$VERSION_ID")"
 
-# The Vault keeps the superseded minor releases.
-REPO_URL="https://vault.almalinux.org/${release}"
-GPG_KEY="file:///etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux-9"
+case "${release%%.*}" in
+  8)
+    # 8.10 is the last EL8 minor release. It stays on the main mirror, and is
+    # not in the Vault, for as long as EL8 is supported.
+    REPO_URL="https://repo.almalinux.org/almalinux/${release}"
+    GPG_KEY="file:///etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux"
+    CRB_ID='powertools'
+    CRB_NAME='PowerTools'
+    ;;
+  *)
+    # The Vault keeps the superseded minor releases.
+    REPO_URL="https://vault.almalinux.org/${release}"
+    GPG_KEY="file:///etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux-${release%%.*}"
+    CRB_ID='crb'
+    CRB_NAME='CRB'
+    ;;
+esac
 
 # The stock repo files use the same repo IDs and follow the current release.
 # Empty them rather than delete them: they are %config(noreplace) files, so an
@@ -37,9 +51,9 @@ gpgkey=${GPG_KEY}
 gpgcheck=1
 enabled=1
 
-[crb]
-name=AlmaLinux ${release} pinned - CRB
-baseurl=${REPO_URL}/CRB/x86_64/os/
+[${CRB_ID}]
+name=AlmaLinux ${release} pinned - ${CRB_NAME}
+baseurl=${REPO_URL}/${CRB_NAME}/x86_64/os/
 gpgkey=${GPG_KEY}
 gpgcheck=1
 enabled=1

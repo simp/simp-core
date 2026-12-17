@@ -25,8 +25,8 @@ family uses it. In summary:
 | `el*/00_system_prep.sh` | Install dnf config-manager, bake in minimization settings, rebuild rpmdb, install yum-utils | both |
 | `common/beaker_packages.sh` | Install the baseline userland a Beaker node needs | Beaker SUT |
 | `common/container_safe_services.sh` | Install a systemd unit that strips container-incompatible directives from unit files | Beaker SUT |
-| `el*/00_setup_pinned_repos.sh` | Pin the AlmaLinux repos to the base image's minor release | ISO build |
-| `el*/05_selinux.sh` | Match the installed packages to the pinned repos and install SELinux policy/tooling | ISO build |
+| `common/00_setup_pinned_repos.sh` | Pin the AlmaLinux repos to the base image's minor release | ISO build |
+| `common/05_selinux.sh` | Match the installed packages to the pinned repos and install SELinux policy/tooling | ISO build |
 | `common/verify_repos.sh` | Fail the build if any repo other than the pinned ones, EPEL and mise is enabled | ISO build |
 | `el*/10_dev_packages.sh` | Install the full ISO/RPM build toolchain | ISO build |
 | `common/user.sh` | Create the `build_user` build account | ISO build |
