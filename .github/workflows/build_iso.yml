@@ -9,8 +9,6 @@
 name: Build ISO
 
 on:
-  push:
-    branches: [issue_1109-iso-build-workflow]
   workflow_dispatch:
     inputs:
       ref:
@@ -26,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  REF: ${{ inputs.ref || '7.0.0-alpha.3' }}
+  REF: ${{ inputs.ref }}
   DIST_DIR: build/distributions/RedHat/9/x86_64
   BUILD_IMAGE: ghcr.io/simp/simp-el9-build:latest
   SIMP_REPO: https://packages.simp-project.com/unstable/el9/
@@ -196,12 +194,10 @@ jobs:
         with:
           path: ${{ steps.iso.outputs.path }}
           archive: false
-          retention-days: 7
           if-no-files-found: error
       - name: Upload the checksum
         uses: actions/upload-artifact@v7
         with:
           path: ${{ steps.iso.outputs.path }}.sha256
           archive: false
-          retention-days: 7
           if-no-files-found: error
