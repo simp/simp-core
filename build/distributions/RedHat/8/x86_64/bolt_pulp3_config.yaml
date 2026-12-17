@@ -35,7 +35,8 @@
 #
 #     Mandatory keys for each item
 #
-#     - stream: [String] module stream in N:S format (ex: `httpd:2.4`)
+#     - stream: [String] module stream in N:S format (ex: `httpd:2.4`), or just
+#                        N for the module's default stream (ex: `llvm-toolset`)
 #
 ---
 
@@ -279,10 +280,8 @@ AppStream:
       # provides rpms:
       #   - mysql-server
     - stream: perl:5.26
-    - stream: perl-IO-Socket-SSL:2.066:8060020211122104554:bc93984d # nailing to perl 5:26 stream
-    # NOTE: Specific NSVCA to fix  https://github.com/simp/bolt-pulp3/issues/19
-    # Should eventually revert to a less-specific NS
-    - stream: perl-libwww-perl:6.34:8060020210901111951:9168a43d # nailing to perl 5:26 stream
+    - stream: perl-IO-Socket-SSL:2.066
+    - stream: perl-libwww-perl:6.34
       # provides rpms:
       #   - python3-distro
     - stream: postgresql:16
@@ -297,13 +296,13 @@ AppStream:
     # --------------------------------------------------------------------------
     # Installed for repoclosure
     # --------------------------------------------------------------------------
-    - stream: perl-DBI:1.641:8060020211122100623:bc93984d  # nailing to perl 5:26 stream
+    - stream: perl-DBI:1.641
       # provides rpms:
       #    - perl-DBI
-    - stream: perl-DBD-MySQL:4.046:8060020210901110310:4f86f5e0  # nailing to perl 5:26 stream
+    - stream: perl-DBD-MySQL:4.046
       # provides rpms:
       #    - perl-DBD-MySQL
-    - stream: llvm-toolset:rhel8 #
+    - stream: llvm-toolset
       # provides rpms:
       #    - llvm-libs
   rpms:
@@ -378,7 +377,7 @@ AppStream:
   # --------------------------------------------------------------------------
   # Installed for repoclosure
   # --------------------------------------------------------------------------
-  - name: llvm-libs # provides libLLVM-11.so for mesa-dri-drivers-20.3.3-2.el8.x86_64 MODULE: llvm-toolset:rhel8
+  - name: llvm-libs # provides libLLVM-11.so for mesa-dri-drivers-20.3.3-2.el8.x86_64 MODULE: llvm-toolset
   - name: perl-DBI # provides perl(DBI) for mariadb-server-utils MODULE: perl-DBI:1.641
   - name: perl-DBD-MySQL # provides perl(DBD::mysql) for mariadb-server-utils MODULE: perl-DBD-MySQL:4.046
   - name: javapackages-filesystem # provides javapackages-filesystem for java-1.8.0-openjdk-headless MODULE: javapackages-runtime:201801
