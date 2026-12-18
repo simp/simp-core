@@ -15,6 +15,8 @@
 name: Build ISO
 
 on:
+  push:
+    branches: [issue_1114-iso-workflow-followups]
   workflow_dispatch:
     inputs:
       ref:
@@ -30,7 +32,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  REF: ${{ inputs.ref }}
+  REF: ${{ inputs.ref || '7.0.0-alpha.4' }}
   DIST_DIR: build/distributions/RedHat/9/x86_64
   # Resolved to a digest in the first step, so every step uses the same image
   BUILD_IMAGE: ghcr.io/simp/simp-el9-build:latest
@@ -58,13 +60,14 @@ jobs:
       - name: Check that the ref is a tag
         run: |
           if ! [[ "$REF" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ||
-            ! git ls-remote --exit-code --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/tags/$REF" >/dev/null; then
+            ! git ls-remote --exit-code --tags "https://github.com/simp/simp-core" "refs/tags/$REF" >/dev/null; then
             echo "::error::'$REF' is not a tag of $GITHUB_REPOSITORY. Only tags are built, because channels are only published from tags."
             exit 1
           fi
 
       - uses: actions/checkout@v7
         with:
+          repository: simp/simp-core
           ref: refs/tags/${{ env.REF }}
           path: simp-core
 
@@ -192,7 +195,7 @@ jobs:
           podman cp build.sh simp-build:/tmp/build.sh
           # The ref and paths go in as environment variables, never as shell text
           podman exec --user build_user --workdir /home/build_user \
-            -e HOME=/home/build_user -e REPO_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -e HOME=/home/build_user -e REPO_URL="https://github.com/simp/simp-core" \
             -e REF -e DIST_DIR simp-build bash -l /tmp/build.sh
           df -h /
 
