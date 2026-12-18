@@ -1,18 +1,24 @@
 # Build the EL9 SIMP ISO and attach it to the run, so that anyone with a GitHub
 # account can download and test it.
 #
-# The base OS is AlmaLinux: RHEL media can't be redistributed.  The SIMP
+# The base OS is Oracle Linux: RHEL media can't be redistributed.  The SIMP
 # packages come from the `unstable` channel on packages.simp-project.com, so
-# publish the channel for a release before building that release's ISO.  The
-# first step stops the build if the channel has a different `simp` version than
-# the ref being built.
+# publish the channel for a release before building that release's ISO.  Only
+# tags are built, because channels are only published from tags: a branch's
+# pins can differ from the channel while its `simp.spec` version still matches.
+# The first steps stop the build if the ref isn't a tag, or if the channel has
+# a different `simp` version than the tag.
+#
+# The run summary records what went into the ISO: the bolt-pulp3 commit, the
+# build image digest and the DVD.  The list of mirrored RPMs is uploaded next
+# to the ISO.
 name: Build ISO
 
 on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Tag or branch to build (e.g. 7.0.0-alpha.4)
+        description: Tag to build (e.g. 7.0.0-beta.1)
         required: true
         type: string
 
@@ -26,12 +32,16 @@ concurrency:
 env:
   REF: ${{ inputs.ref }}
   DIST_DIR: build/distributions/RedHat/9/x86_64
+  # Resolved to a digest in the first step, so every step uses the same image
   BUILD_IMAGE: ghcr.io/simp/simp-el9-build:latest
   SIMP_REPO: https://packages.simp-project.com/unstable/el9/
   # The minor release has to match the base OS media named in
   # bolt_pulp3_config.yaml.
-  DVD_URL: https://vault.almalinux.org/9.8/isos/x86_64/AlmaLinux-9.8-x86_64-dvd.iso
-  DVD_SHA256: 7a392bdc879afd159b30da39a356b7b26c1ddf618b01549164da9aadbc40d814
+  # The checksum is from Oracle's signed OracleLinux-R9-U8-Server-x86_64.checksum
+  DVD_URL: https://yum.oracle.com/ISOS/OracleLinux/OL9/u8/x86_64/OracleLinux-R9-U8-x86_64-dvd.iso
+  DVD_SHA256: 91bb95cb8e4d1ad1c496c9a87efcba3bf9d5ec976474910e9950a3fa8576428b
+  BOLT_PULP3_REPO: https://github.com/simp/bolt-pulp3
+  BOLT_PULP3_COMMIT: 53443d8815ae60c45e33631257eeb80b5d13b4da
   PULP_PORT: '8080'
   BOLT_BIN: /opt/puppetlabs/bolt/bin
 
@@ -45,10 +55,24 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
+      - name: Check that the ref is a tag
+        run: |
+          if ! [[ "$REF" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ||
+            ! git ls-remote --exit-code --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/tags/$REF" >/dev/null; then
+            echo "::error::'$REF' is not a tag of $GITHUB_REPOSITORY. Only tags are built, because channels are only published from tags."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.REF }}
+          ref: refs/tags/${{ env.REF }}
           path: simp-core
+
+      - name: Pin the build image
+        run: |
+          podman pull -q "$BUILD_IMAGE"
+          digest="$(podman image inspect --format '{{.Digest}}' "$BUILD_IMAGE")"
+          echo "BUILD_IMAGE=${BUILD_IMAGE%:*}@$digest" >> "$GITHUB_ENV"
 
       - name: Check that the channel has this release
         run: |
@@ -73,7 +97,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y openbolt libarchive-tools build-essential
 
-      - name: Download the AlmaLinux DVD
+      - name: Download the Oracle Linux DVD
         run: |
           mkdir ISO
           dvd="ISO/${DVD_URL##*/}"
@@ -83,8 +107,10 @@ jobs:
 
       - name: Start Pulp
         run: |
-          git clone --depth 1 https://github.com/simp/bolt-pulp3
+          git init -q bolt-pulp3
           cd bolt-pulp3
+          git fetch -q --depth 1 "$BOLT_PULP3_REPO" "$BOLT_PULP3_COMMIT"
+          git checkout -q --detach FETCH_HEAD
           git log -1 --oneline
           "$BOLT_BIN/bolt" module install --force
           "$BOLT_BIN/bundle" config set --local path vendor/bundle
@@ -132,6 +158,9 @@ jobs:
           for dir in bolt-pulp3/output/_download_path/*/*/; do
             echo "$dir $(find "$dir" -name '*.rpm' | wc -l)"
           done
+          # Repository and file name of every package that goes into the ISO
+          (cd bolt-pulp3/output/_download_path/* && find . -name '*.rpm' -printf '%P\n' | sort) \
+            > "$RUNNER_TEMP/mirrored-rpms.txt"
           (cd bolt-pulp3 && "$BOLT_BIN/bolt" plan run pulp3::in_one_container::destroy \
             runtime=podman volumes=true force=true)
           df -h /
@@ -146,23 +175,25 @@ jobs:
           cat > build.sh <<'SCRIPT'
           set -euo pipefail
           cd ~/simp-core
-          git fetch "$1" "$2"
+          git fetch "$REPO_URL" "refs/tags/$REF"
           git checkout --detach FETCH_HEAD
           git log -1 --oneline
           bundle install
           bundle list | grep simp-rake-helpers
 
-          mkdir -p "$3/yum_data/reposync/SimpRepos"
-          mv /tmp/_download_path/*/{BaseOS,AppStream} "$3/yum_data/reposync/"
-          mv /tmp/_download_path/*/* "$3/yum_data/reposync/SimpRepos/"
+          mkdir -p "$DIST_DIR/yum_data/reposync/SimpRepos"
+          mv /tmp/_download_path/*/{BaseOS,AppStream} "$DIST_DIR/yum_data/reposync/"
+          mv /tmp/_download_path/*/* "$DIST_DIR/yum_data/reposync/SimpRepos/"
 
           export SIMP_BUILD_prompt=no SIMP_BUILD_reposync_only=yes
           export SIMP_BUILD_distro=RedHat,9,x86_64
           bundle exec rake 'build:auto[/ISO,7.X]'
           SCRIPT
           podman cp build.sh simp-build:/tmp/build.sh
-          podman exec simp-build su -l build_user -c \
-            "bash /tmp/build.sh '$GITHUB_SERVER_URL/$GITHUB_REPOSITORY' '$REF' '$DIST_DIR'"
+          # The ref and paths go in as environment variables, never as shell text
+          podman exec --user build_user --workdir /home/build_user \
+            -e HOME=/home/build_user -e REPO_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -e REF -e DIST_DIR simp-build bash -l /tmp/build.sh
           df -h /
 
       - name: Collect the ISO
@@ -178,10 +209,16 @@ jobs:
           fi
           iso="${isos[0]}"
           sha256sum "$iso" | tee "$iso.sha256"
+          cp "$RUNNER_TEMP/mirrored-rpms.txt" "${iso%.iso}.rpms.txt"
           echo "path=$PWD/$iso" >> "$GITHUB_OUTPUT"
+          echo "rpms=$PWD/${iso%.iso}.rpms.txt" >> "$GITHUB_OUTPUT"
           {
             echo "### $iso"
-            echo "Built from \`$REF\` on ${DVD_URL##*/}."
+            echo "- Tag: \`$REF\`"
+            echo "- DVD: ${DVD_URL##*/} (sha256 \`$DVD_SHA256\`)"
+            echo "- Build image: \`$BUILD_IMAGE\`"
+            echo "- bolt-pulp3: \`$BOLT_PULP3_COMMIT\`"
+            echo "- Mirrored packages: $(wc -l < "${iso%.iso}.rpms.txt"), listed in \`${iso%.iso}.rpms.txt\`"
             echo '```'
             cat "$iso.sha256"
             echo '```'
@@ -199,5 +236,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           path: ${{ steps.iso.outputs.path }}.sha256
+          archive: false
+          if-no-files-found: error
+      - name: Upload the list of mirrored packages
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.iso.outputs.rpms }}
           archive: false
           if-no-files-found: error
