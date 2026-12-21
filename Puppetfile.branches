@@ -83,6 +83,10 @@ mod 'puppet-authselect',
   :git => 'https://github.com/simp/puppet-authselect',
   :tag => 'v2.0.0'
 
+mod 'puppet-openvoxdb',
+  :git => 'https://github.com/simp/pupmod-voxpupuli-openvoxdb',
+  :tag => 'v9.5.0'
+
 mod 'simp-gpasswd',
   :git => 'https://github.com/simp/puppet-gpasswd',
   :tag => '2.2.1'
@@ -122,10 +126,6 @@ mod 'puppetlabs-mount_core',
 mod 'puppetlabs-postgresql',
   :git => 'https://github.com/simp/puppetlabs-postgresql',
   :tag => 'v10.9.0'
-
-mod 'puppetlabs-puppetdb',
-  :git => 'https://github.com/simp/pupmod-puppetlabs-puppetdb',
-  :tag => 'v9.0.0'
 
 mod 'puppetlabs-puppet_authorization',
   :git => 'https://github.com/simp/pupmod-puppetlabs-puppet_authorization',

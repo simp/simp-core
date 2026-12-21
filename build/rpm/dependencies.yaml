@@ -183,7 +183,7 @@
     # Debian-only
     - 'pupmod-puppetlabs-apt'
 
-'puppetdb':
+'openvoxdb':
   :ignores:
     - 'pupmod-puppetlabs-firewall'
 

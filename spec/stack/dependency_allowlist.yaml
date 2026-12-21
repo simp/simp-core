@@ -31,8 +31,8 @@
   reason: >-
     puppetlabs/apache and puppetlabs/java only use it for features SIMP
     doesn't use (downloading archives)
-- module: puppetlabs/puppetdb
+- module: puppet/openvoxdb
   dependency: puppetlabs/firewall
   reason: >-
-    Only used when puppetdb manages its own firewall rules; SIMP manages the
+    Only used when openvoxdb manages its own firewall rules; SIMP manages the
     firewall with simp_firewalld
