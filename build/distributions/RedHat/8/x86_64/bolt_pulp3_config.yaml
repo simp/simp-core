@@ -172,6 +172,7 @@ BaseOS:
   - name: netlabel_tools
   - name: nfs4-acl-tools
   - name: nfs-utils
+  - name: opensc # installed by the shipped compliance profiles
   - name: openssh
   - name: openssh-cavs
   - name: openssh-clients
@@ -183,6 +184,7 @@ BaseOS:
   - name: openssl-ibmpkcs11
   - name: openssl-libs
   - name: openssl-pkcs11
+  - name: pcsc-lite # installed by the shipped compliance profiles
   - name: perl-interpreter
   - name: policycoreutils
   - name: policycoreutils-newrole
@@ -312,6 +314,8 @@ AppStream:
   - name: bind
   - name: bind-utils
   - name: createrepo_c
+  - name: dconf # installed by the shipped compliance profiles
+  - name: fapolicyd # installed by the shipped compliance profiles
   - name: genisoimage
   - name: git
   - name: java-21-openjdk-headless # openvox-server requires jre-21-headless or jre-25-headless
@@ -371,6 +375,7 @@ AppStream:
   - name: tlog
   - name: tokyocabinet
   - name: urlview
+  - name: usbguard # installed by the shipped compliance profiles
   - name: uuid
   - name: vim-enhanced
   - name: wget # installed by the ISO kickstarts

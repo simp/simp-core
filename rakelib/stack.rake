@@ -8,6 +8,8 @@
 #   rake stack:skeleton[pinned]  # clone the skeleton that Puppetfile.pinned pins into tmp/stack/pinned/
 #   rake stack:deps[pinned]      # dependency consistency across the module set
 #   rake stack:catalogs[pinned]  # compile skeleton catalogs for each scenario and EL release
+#   rake stack:iso_packages[pinned]  # check the ISO ships every package the
+#                                    # compliance profiles install (needs podman or docker)
 #   rake stack:all[pinned]       # all of the above
 #
 # The Puppetfile argument is `pinned` (default) or `branches`.
@@ -21,6 +23,8 @@
 #                          (default https://github.com/simp/simp-environment-skeleton.git)
 #   STACK_SKELETON_REF     clone this branch or tag (default: the Puppetfile's
 #                          `simp-environment` :tag/:branch/:ref)
+#   STACK_CONTAINER_RUNTIME  podman or docker, for stack:iso_packages
+#                          (default: whichever is installed, podman first)
 
 namespace :stack do
   stack_dir = File.join(__dir__, '..', 'tmp', 'stack')
@@ -105,12 +109,19 @@ namespace :stack do
     sh 'rspec', '--no-fail-fast', '--format', 'documentation', 'spec/stack/catalogs_spec.rb'
   end
 
+  desc 'Check that the ISO ships every package the compliance profiles install (run stack:install and stack:skeleton first)'
+  task :iso_packages, [:puppetfile] do |_t, args|
+    set_env.call(args)
+    ENV['STACK_SKELETON'] ||= File.expand_path(File.join(stack_dir, args[:puppetfile], 'simp-environment-skeleton'))
+    sh 'rspec', '--no-fail-fast', '--format', 'documentation', 'spec/stack/iso_packages_spec.rb'
+  end
+
   desc 'Install the module set and run every stack check'
   task :all, [:puppetfile] do |_t, args|
     Rake::Task['stack:install'].invoke(args[:puppetfile])
     Rake::Task['stack:skeleton'].invoke(args[:puppetfile])
     failed = []
-    ['stack:deps', 'stack:catalogs'].each do |t|
+    ['stack:deps', 'stack:catalogs', 'stack:iso_packages'].each do |t|
       Rake::Task[t].invoke(args[:puppetfile])
     rescue RuntimeError => e
       warn e.message

@@ -1,0 +1,15 @@
+---
+# Known, intentional exceptions to the ISO package check
+# (spec/stack/iso_packages_spec.rb).
+#
+# Only list packages that a SIMP server installed from the ISO deliberately
+# gets from somewhere else, such as a package that only applies to hardware
+# or software the ISO doesn't target. Don't list a package that the ISO
+# should ship: add it to
+# build/distributions/RedHat/<release>/x86_64/bolt_pulp3_config.yaml instead.
+#
+# Each entry:
+#   package: the package name, as the catalog's Package resource names it
+#   release: the EL major release it applies to ('8', '9', ...), or '*'
+#   reason:  why the ISO doesn't ship it
+[]

@@ -82,6 +82,10 @@ jobs:
         run: bundle exec rake "stack:skeleton[${{ matrix.puppetfile }}]"
       - name: '${{ inputs.title }}'
         run: bundle exec rake "stack:${{ inputs.check }}[${{ matrix.puppetfile }}]"
+      # The ISO package list doesn't depend on the OpenVox version, so check it once
+      - name: 'ISO packages'
+        if: ${{ !cancelled() && inputs.check == 'catalogs' && matrix.puppet.label == 'OpenVox 9.x' }}
+        run: bundle exec rake "stack:iso_packages[${{ matrix.puppetfile }}]"
 
   # Scheduled runs have no PR to report to, and GitHub only emails the person
   # who last edited the cron line, so track failures in an issue instead
