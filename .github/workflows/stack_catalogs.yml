@@ -1,4 +1,5 @@
-# Whole-stack check: skeleton scenarios compile for each EL release.
+# Whole-stack check: skeleton scenarios compile for each EL release, and the
+# ISO ships every package the compliance profiles install.
 # See stack_check.yml for which Puppetfiles run on each event.
 name: 'Stack: catalogs'
 
