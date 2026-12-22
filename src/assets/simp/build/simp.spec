@@ -117,7 +117,7 @@ Requires: pupmod-simp-resolv >= 1.1.0
 Recommends: pupmod-simp-resolv < 2.0.0
 Requires: pupmod-simp-rngd >= 0.3.0
 Recommends: pupmod-simp-rngd < 1.0.0
-Requires: pupmod-simp-rsync >= 8.2.1
+Requires: pupmod-simp-rsync >= 8.2.2
 Recommends: pupmod-simp-rsync < 9.0.0
 Requires: pupmod-simp-rsyslog >= 11.0.1
 Recommends: pupmod-simp-rsyslog < 12.0.0
@@ -125,7 +125,7 @@ Requires: pupmod-simp-selinux >= 5.0.0
 Recommends: pupmod-simp-selinux < 6.0.0
 Requires: pupmod-simp-simp >= 15.0.0
 Recommends: pupmod-simp-simp < 16.0.0
-Requires: pupmod-simp-simp_apache >= 10.1.0
+Requires: pupmod-simp-simp_apache >= 10.1.1
 Recommends: pupmod-simp-simp_apache < 11.0.0
 Requires: pupmod-simp-simp_banners >= 1.1.0
 Recommends: pupmod-simp-simp_banners < 2.0.0
@@ -257,7 +257,7 @@ Requires: pupmod-simp-libreswan >= 5.3.0
 Requires: pupmod-simp-libvirt >= 6.1.2
 Requires: pupmod-simp-mate >= 2.1.0
 Requires: pupmod-simp-mozilla >= 6.1.0
-Requires: pupmod-simp-nfs >= 9.0.2
+Requires: pupmod-simp-nfs >= 9.0.3
 Requires: pupmod-simp-nm >= 0.5.0
 Requires: pupmod-simp-oath >= 1.1.0
 Requires: pupmod-simp-openscap >= 7.1.1

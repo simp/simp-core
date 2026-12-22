@@ -270,7 +270,7 @@ mod 'simp-named',
 
 mod 'simp-nfs',
   :git => 'https://github.com/simp/pupmod-simp-nfs',
-  :tag => '9.0.2'
+  :tag => '9.0.3'
 
 mod 'simp-nm',
   :git => 'https://github.com/simp/pupmod-simp-nm',
@@ -318,7 +318,7 @@ mod 'simp-rngd',
 
 mod 'simp-rsync',
   :git => 'https://github.com/simp/pupmod-simp-rsync',
-  :tag => '8.2.1'
+  :tag => '8.2.2'
 
 mod 'simp-rsyslog',
   :git => 'https://github.com/simp/pupmod-simp-rsyslog',
@@ -342,7 +342,7 @@ mod 'simp-simplib',
 
 mod 'simp-simp_apache',
   :git => 'https://github.com/simp/pupmod-simp-simp_apache',
-  :tag => '10.1.0'
+  :tag => '10.1.1'
 
 mod 'simp-simp_banners',
   :git => 'https://github.com/simp/pupmod-simp-simp_banners',
