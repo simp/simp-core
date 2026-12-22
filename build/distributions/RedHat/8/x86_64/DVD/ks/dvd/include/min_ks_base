@@ -30,6 +30,7 @@ psacct
 quota
 redhat-lsb
 rsync
+rsyslog
 setserial
 shim-x64
 sssd
