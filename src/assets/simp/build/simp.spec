@@ -1,6 +1,6 @@
 Summary: SIMP Full Install
 Name: simp
-Version: 7.0.0~alpha.4
+Version: 7.0.0~beta.1
 Release: 1%{?dist}
 License: Apache License, Version 2.0
 Group: Applications/System
@@ -328,6 +328,30 @@ fi
 # Post uninstall stuff
 
 %changelog
+* Tue Dec 22 2026 Steven Pritchard <steve@sicura.us> - 7.0.0~beta.1-1
+- Replaced puppetlabs/puppetdb with puppet/openvoxdb 9.5.0. Rename Hiera keys
+  under puppetdb:: to openvoxdb::. The simp package obsoletes
+  pupmod-puppetlabs-puppetdb, which would otherwise block upgrades from
+  SIMP 6.6.0
+- Updated the component versions from Puppetfile.pinned and metadata.json
+  - simp/simp 15.0.0: simp::puppetdb uses puppet/openvoxdb and requires
+    OpenVox 8.19.0 or later, simp::puppetdb::postgres_version sets the
+    PostgreSQL version, and simp::yum::repo::local_simp manages the
+    repositories that the SIMP 7 ISO and kickstarts lay out
+  - simp/simp_snmpd 5.0.0: a bare include only installs net-snmp; the
+    simp:defaults profile restores the earlier behavior, except that MD5
+    and DES are no longer accepted
+  - simp/stunnel 11.0.0: tunnels follow the system crypto policy and can use
+    TLS 1.3 unless ciphers or versions are set, and stunnel::haveged is
+    removed
+  - simp/simp_apache 10.1.1: accepts TLS 1.3 by default, the MPM tuning
+    parameters take effect, and htaccess stores salted SHA-512 hashes and
+    rejects MD5 hashes
+  - simp/nfs 9.0.3 and simp/rsync 8.2.2: allow simp/stunnel 11
+  - simp/vsftpd 10.0.2: documentation only
+  - simp-environment-skeleton 8.2.0: installs OpenVoxDB's PostgreSQL from the
+    OS module stream on EL8 and EL9
+
 * Thu Dec 17 2026 Hazel Caballero <hazel@sicura.us> - 7.0.0~alpha.4-1
 - Updated the component versions from Puppetfile.pinned and metadata.json
   - simp/ssh 12.1.0: the system crypto policy decides the ssh client's
