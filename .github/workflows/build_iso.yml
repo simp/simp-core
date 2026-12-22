@@ -161,6 +161,13 @@ jobs:
           # Repository and file name of every package that goes into the ISO
           (cd bolt-pulp3/output/_download_path/* && find . -name '*.rpm' -printf '%P\n' | sort) \
             > "$RUNNER_TEMP/mirrored-rpms.txt"
+          # Oracle Linux installs its own kernel (UEK) when it can, but SIMP is
+          # tested with the Red Hat Compatible Kernel
+          if grep '/kernel-uek' "$RUNNER_TEMP/mirrored-rpms.txt" ||
+            ! grep -q '/kernel-[0-9]' "$RUNNER_TEMP/mirrored-rpms.txt"; then
+            echo "::error::The ISO must have the 'kernel' package and no kernel-uek packages. Does this bolt-pulp3 support exclude_rpms?"
+            exit 1
+          fi
           (cd bolt-pulp3 && "$BOLT_BIN/bolt" plan run pulp3::in_one_container::destroy \
             runtime=podman volumes=true force=true)
           df -h /

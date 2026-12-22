@@ -37,12 +37,20 @@
 #
 #     - stream: [String] module stream in N:S format (ex: `httpd:2.4`)
 #
+#  exclude_rpms: an (optional) list of RPMs to leave out, even when a package
+#                group lists them or another RPM could use them.  Each is a
+#                shell glob of a `name` or `name.arch` (ex: `*.i686`).
+#
+# The ISO is a SIMP server's only package source, and the server's yum
+# repositories serve its clients.  So this list has what the server needs, and
+# what SIMP's modules and compliance profiles install on servers and clients.
+# It isn't a full OS mirror: leave out anything else, to keep the ISO small.
+# Sites that need more can build their own ISO from a longer list.
 ---
 
 epel:
   url: https://dl.fedoraproject.org/pub/epel/9/Everything/x86_64/
   rpms:
-  - name: dkms
   - name: htop        # no deps
   - name: vim-ansible # depends on appstream: vim-filesystem
   - name: vim-powerline
@@ -97,6 +105,12 @@ BaseOS:
   url: file:///allowed_imports/RHEL-9-8-0-BaseOS-x86_64/BaseOS
   pulp_remote_options: # example of pulp_remote_options
     policy: immediate
+  # Oracle Linux's own kernel is in its `core` group.  SIMP is tested with the
+  # Red Hat Compatible Kernel (`kernel`), and Oracle Linux would boot UEK by
+  # default if both were installed.
+  exclude_rpms:
+  - 'kernel-uek*'
+  - '*.i686'
   packagegroups:
   - id: core
   - id: base
@@ -123,7 +137,6 @@ BaseOS:
   - name: efivar-libs
   - name: fwupd
   - name: grub2-common
-  - name: grub2-efi-aa64-modules
   - name: grub2-efi-x64
   - name: grub2-efi-x64-modules
   - name: grub2-pc
@@ -131,6 +144,7 @@ BaseOS:
   - name: gssproxy
   - name: gzip
   - name: hdparm
+  - name: kernel # without it, shim-x64 on Oracle Linux needs kernel-uek-core
   - name: kexec-tools
   - name: lksctp-tools
   - name: libcurl
@@ -138,6 +152,7 @@ BaseOS:
   - name: libnghttp2
   - name: libsss_autofs
   - name: libsss_sudo
+  - name: linux-firmware # `kernel` only recommends it
   - name: logrotate
   - name: lshw
   - name: lsof
@@ -212,6 +227,8 @@ AppStream:
   url: file:///allowed_imports/RHEL-9-8-0-BaseOS-x86_64/AppStream
   pulp_remote_options: # example of pulp_remote_options
     policy: immediate
+  exclude_rpms:
+  - '*.i686'
   modules:
     - stream: postgresql:16
       # provides rpms:
@@ -219,7 +236,6 @@ AppStream:
   rpms:
   - name: acpid
   - name: aide
-  - name: annobin
   - name: bind
   - name: bind-utils
   - name: createrepo_c
@@ -239,29 +255,20 @@ AppStream:
   - name: oddjob
   - name: oddjob-mkhomedir
   - name: openscap
-  - name: openscap-devel
   - name: openscap-engine-sce
   - name: openscap-python3
   - name: openscap-scanner
   - name: openscap-utils
-  - name: openssh-askpass
-  - name: perl
   - name: perl-NetAddr-IP
   - name: postgresql-contrib
   - name: postgresql-server
-  - name: pesign
   - name: python3-argcomplete # not part of a module
   - name: rpm-build
-  - name: rpm-mpi-hooks
-  - name: rpm-ostree
-  - name: rpm-ostree-libs
   - name: rpm-plugin-fapolicyd
   - name: rsyslog
   - name: rsyslog-crypto
-  - name: rsyslog-doc
   - name: rsyslog-gnutls
   - name: rsyslog-gssapi
-  - name: rsyslog-mysql
   - name: rsyslog-pgsql
   - name: rsyslog-snmp
   - name: scap-security-guide
@@ -283,29 +290,21 @@ AppStream:
   - name: freeradius
   - name: httpd
   - name: logwatch
-  - name: mariadb
   - name: mod_session
   - name: mod_ssl
-  - name: mysql-server
   - name: net-snmp-libs
-  - name: openssl-devel
   - name: perl-IO-Socket-SSL
   - name: perl-interpreter
   - name: perl-libwww-perl
   - name: policycoreutils-python-utils
-  - name: polkit-docs
   - name: postfix
   - name: lua-posix
   - name: python3-distro
   - name: python3-lib389
   - name: quota-rpc
-  - name: readline-devel
   - name: redhat-display-fonts
   - name: redhat-mono-fonts
   - name: redhat-text-fonts
-  - name: rpm-apidocs
-  - name: rpm-cron
-  - name: rpm-devel
   - name: rpm-plugin-ima
   - name: rpm-plugin-syslog
   - name: rpm-plugin-systemd-inhibit
