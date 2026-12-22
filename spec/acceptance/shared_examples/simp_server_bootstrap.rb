@@ -171,11 +171,10 @@ shared_examples 'SIMP server bootstrap' do |master, config|
     context 'enable puppetdb' do
       let(:hieradata) do
         default_hieradata.merge({
-          'simp::server::classes'                             => ['simp::puppetdb'],
-          'puppetdb::master::config::restart_puppet'          => false,
-          'puppetdb::master::config::puppetdb_port'           => 8139,
-          'puppetdb::master::config::enable_reports'          => true,
-          'puppetdb::master::config::manage_report_processor' => true
+          'simp::server::classes'                              => ['simp::puppetdb'],
+          'openvoxdb::master::config::puppetdb_port'           => 8139,
+          'openvoxdb::master::config::enable_reports'          => true,
+          'openvoxdb::master::config::manage_report_processor' => true
         })
       end
 

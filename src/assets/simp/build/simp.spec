@@ -25,6 +25,10 @@ Obsoletes: pupmod-simp-simpcat <= 6.0.3
 # replaced by chrony.
 Obsoletes: pupmod-simp-ntpd <= 6.12.1
 
+# Required for upgrades to SIMP 7.0.0: puppetlabs/puppetdb is replaced by
+# puppet/openvoxdb.
+Obsoletes: pupmod-puppetlabs-puppetdb <= 9.0.0
+
 # Core SIMP Requirements
 # BEGIN GENERATED core: run `bundle exec rake simp_spec:update`; do not edit by hand
 Requires: pupmod-puppet-augeasproviders_core >= 5.0.0
@@ -43,6 +47,8 @@ Requires: pupmod-puppet-kmod >= 5.1.0
 Recommends: pupmod-puppet-kmod < 6.0.0
 Requires: pupmod-puppet-nsswitch >= 4.0.0
 Recommends: pupmod-puppet-nsswitch < 5.0.0
+Requires: pupmod-puppet-openvoxdb >= 9.5.0
+Recommends: pupmod-puppet-openvoxdb < 10.0.0
 Requires: pupmod-puppet-systemd >= 11.1.0
 Recommends: pupmod-puppet-systemd < 12.0.0
 Requires: pupmod-puppet-yum >= 8.5.2
@@ -61,8 +67,6 @@ Requires: pupmod-puppetlabs-postgresql >= 10.9.0
 Recommends: pupmod-puppetlabs-postgresql < 11.0.0
 Requires: pupmod-puppetlabs-puppet_authorization >= 2.0.0
 Recommends: pupmod-puppetlabs-puppet_authorization < 3.0.0
-Requires: pupmod-puppetlabs-puppetdb >= 9.0.0
-Recommends: pupmod-puppetlabs-puppetdb < 10.0.0
 Requires: pupmod-puppetlabs-stdlib >= 10.2.0
 Recommends: pupmod-puppetlabs-stdlib < 11.0.0
 Requires: pupmod-saz-timezone >= 7.0.0
@@ -117,16 +121,16 @@ Requires: pupmod-simp-resolv >= 1.1.0
 Recommends: pupmod-simp-resolv < 2.0.0
 Requires: pupmod-simp-rngd >= 0.3.0
 Recommends: pupmod-simp-rngd < 1.0.0
-Requires: pupmod-simp-rsync >= 8.2.1
+Requires: pupmod-simp-rsync >= 8.2.2
 Recommends: pupmod-simp-rsync < 9.0.0
 Requires: pupmod-simp-rsyslog >= 11.0.1
 Recommends: pupmod-simp-rsyslog < 12.0.0
 Requires: pupmod-simp-selinux >= 5.0.0
 Recommends: pupmod-simp-selinux < 6.0.0
-Requires: pupmod-simp-simp >= 13.0.2
-Recommends: pupmod-simp-simp < 14.0.0
-Requires: pupmod-simp-simp_apache >= 9.2.2
-Recommends: pupmod-simp-simp_apache < 10.0.0
+Requires: pupmod-simp-simp >= 15.0.0
+Recommends: pupmod-simp-simp < 16.0.0
+Requires: pupmod-simp-simp_apache >= 10.1.1
+Recommends: pupmod-simp-simp_apache < 11.0.0
 Requires: pupmod-simp-simp_banners >= 1.1.0
 Recommends: pupmod-simp-simp_banners < 2.0.0
 Requires: pupmod-simp-simp_ds389 >= 2.1.0
@@ -145,8 +149,8 @@ Requires: pupmod-simp-ssh >= 12.1.0
 Recommends: pupmod-simp-ssh < 13.0.0
 Requires: pupmod-simp-sssd >= 11.3.0
 Recommends: pupmod-simp-sssd < 12.0.0
-Requires: pupmod-simp-stunnel >= 10.0.1
-Recommends: pupmod-simp-stunnel < 11.0.0
+Requires: pupmod-simp-stunnel >= 11.0.0
+Recommends: pupmod-simp-stunnel < 12.0.0
 Requires: pupmod-simp-sudo >= 7.1.2
 Recommends: pupmod-simp-sudo < 8.0.0
 Requires: pupmod-simp-svckill >= 5.2.2
@@ -166,7 +170,7 @@ Recommends: pupmod-simp-vox_selinux < 7.0.0
 Recommends: rubygem-simp-cli >= 8.1.1, rubygem-simp-cli < 9.0.0
 Recommends: rubygem-simp-cli-doc >= 8.1.1, rubygem-simp-cli-doc < 9.0.0
 Recommends: simp-adapter >= 2.3.1, simp-adapter < 3.0.0
-Recommends: simp-environment-skeleton >= 8.1.0, simp-environment-skeleton < 9.0.0
+Recommends: simp-environment-skeleton >= 8.2.0, simp-environment-skeleton < 9.0.0
 Recommends: simp-gpgkeys >= 5.0.0, simp-gpgkeys < 6.0.0
 Recommends: simp-rsync-skeleton >= 7.2.0, simp-rsync-skeleton < 8.0.0
 Recommends: simp-selinux-policy >= 1.2.0, simp-selinux-policy < 2.0.0
@@ -257,18 +261,18 @@ Requires: pupmod-simp-libreswan >= 5.3.0
 Requires: pupmod-simp-libvirt >= 6.1.2
 Requires: pupmod-simp-mate >= 2.1.0
 Requires: pupmod-simp-mozilla >= 6.1.0
-Requires: pupmod-simp-nfs >= 9.0.2
+Requires: pupmod-simp-nfs >= 9.0.3
 Requires: pupmod-simp-nm >= 0.5.0
 Requires: pupmod-simp-oath >= 1.1.0
 Requires: pupmod-simp-openscap >= 7.1.1
 Requires: pupmod-simp-simp_gitlab >= 1.2.5
 Requires: pupmod-simp-simp_grub >= 2.2.0
 Requires: pupmod-simp-simp_nfs >= 2.1.1
-Requires: pupmod-simp-simp_snmpd >= 4.1.0
+Requires: pupmod-simp-simp_snmpd >= 5.0.0
 Requires: pupmod-simp-tpm2 >= 1.1.0
 Requires: pupmod-simp-tuned >= 1.1.0
 Requires: pupmod-simp-vnc >= 9.0.1
-Requires: pupmod-simp-vsftpd >= 10.0.1
+Requires: pupmod-simp-vsftpd >= 10.0.2
 Requires: pupmod-simp-x2go >= 1.1.0
 # END GENERATED extras
 

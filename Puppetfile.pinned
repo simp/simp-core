@@ -44,7 +44,7 @@ mod 'simp-adapter',
 
 mod 'simp-environment',
   :git => 'https://github.com/simp/simp-environment-skeleton',
-  :tag => '8.1.0'
+  :tag => '8.2.0'
 
 mod 'simp-gpgkeys',
   :git => 'https://github.com/simp/simp-gpgkeys',
@@ -96,6 +96,10 @@ mod 'puppet-authselect',
   :git => 'https://github.com/simp/puppet-authselect',
   :tag => 'v2.0.0'
 
+mod 'puppet-openvoxdb',
+  :git => 'https://github.com/simp/pupmod-voxpupuli-openvoxdb',
+  :tag => 'v9.5.0'
+
 mod 'simp-gpasswd',
   :git => 'https://github.com/simp/puppet-gpasswd',
   :tag => '2.2.1'
@@ -135,10 +139,6 @@ mod 'puppetlabs-mount_core',
 mod 'puppetlabs-postgresql',
   :git => 'https://github.com/simp/puppetlabs-postgresql',
   :tag => 'v10.9.0'
-
-mod 'puppetlabs-puppetdb',
-  :git => 'https://github.com/simp/pupmod-puppetlabs-puppetdb',
-  :tag => 'v9.0.0'
 
 mod 'puppetlabs-puppet_authorization',
   :git => 'https://github.com/simp/pupmod-puppetlabs-puppet_authorization',
@@ -270,7 +270,7 @@ mod 'simp-named',
 
 mod 'simp-nfs',
   :git => 'https://github.com/simp/pupmod-simp-nfs',
-  :tag => '9.0.2'
+  :tag => '9.0.3'
 
 mod 'simp-nm',
   :git => 'https://github.com/simp/pupmod-simp-nm',
@@ -318,7 +318,7 @@ mod 'simp-rngd',
 
 mod 'simp-rsync',
   :git => 'https://github.com/simp/pupmod-simp-rsync',
-  :tag => '8.2.1'
+  :tag => '8.2.2'
 
 mod 'simp-rsyslog',
   :git => 'https://github.com/simp/pupmod-simp-rsyslog',
@@ -330,7 +330,7 @@ mod 'simp-selinux',
 
 mod 'simp-simp',
   :git => 'https://github.com/simp/pupmod-simp-simp',
-  :tag => '13.0.2'
+  :tag => '15.0.0'
 
 mod 'simp-simpkv',
   :git => 'https://github.com/simp/pupmod-simp-simpkv',
@@ -342,7 +342,7 @@ mod 'simp-simplib',
 
 mod 'simp-simp_apache',
   :git => 'https://github.com/simp/pupmod-simp-simp_apache',
-  :tag => '9.2.2'
+  :tag => '10.1.1'
 
 mod 'simp-simp_banners',
   :git => 'https://github.com/simp/pupmod-simp-simp_banners',
@@ -378,7 +378,7 @@ mod 'simp-simp_rsyslog',
 
 mod 'simp-simp_snmpd',
   :git => 'https://github.com/simp/pupmod-simp-simp_snmpd',
-  :tag => '4.1.0'
+  :tag => '5.0.0'
 
 mod 'simp-ssh',
   :git => 'https://github.com/simp/pupmod-simp-ssh',
@@ -390,7 +390,7 @@ mod 'simp-sssd',
 
 mod 'simp-stunnel',
   :git => 'https://github.com/simp/pupmod-simp-stunnel',
-  :tag => '10.0.1'
+  :tag => '11.0.0'
 
 mod 'simp-sudo',
   :git => 'https://github.com/simp/pupmod-simp-sudo',
@@ -441,7 +441,7 @@ mod 'simp-vox_selinux',
 
 mod 'simp-vsftpd',
   :git => 'https://github.com/simp/pupmod-simp-vsftpd',
-  :tag => '10.0.1'
+  :tag => '10.0.2'
 
 mod 'simp-x2go',
   :git => 'https://github.com/simp/pupmod-simp-x2go',

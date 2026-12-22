@@ -133,13 +133,13 @@ cli::simp::scenario: <%= scenario %>
 # SIMP repositories.
 cli::use_internet_simp_yum_repos: false
 
-# === puppetdb::master::config::puppetdb_port ===
+# === openvoxdb::master::config::puppetdb_port ===
 # The PuppetDB server port number.
-puppetdb::master::config::puppetdb_port: 8139
+openvoxdb::master::config::puppetdb_port: 8139
 
-# === puppetdb::master::config::puppetdb_server ===
+# === openvoxdb::master::config::puppetdb_server ===
 # The DNS name or IP of the PuppetDB server.
-puppetdb::master::config::puppetdb_server: "%{hiera('simp_options::puppet::server')}"
+openvoxdb::master::config::puppetdb_server: "%{hiera('simp_options::puppet::server')}"
 
 # === simp::runlevel ===
 # The default system runlevel (1-5).
