@@ -25,6 +25,10 @@ Obsoletes: pupmod-simp-simpcat <= 6.0.3
 # replaced by chrony.
 Obsoletes: pupmod-simp-ntpd <= 6.12.1
 
+# Required for upgrades to SIMP 7.0.0: puppetlabs/puppetdb is replaced by
+# puppet/openvoxdb.
+Obsoletes: pupmod-puppetlabs-puppetdb <= 9.0.0
+
 # Core SIMP Requirements
 # BEGIN GENERATED core: run `bundle exec rake simp_spec:update`; do not edit by hand
 Requires: pupmod-puppet-augeasproviders_core >= 5.0.0
