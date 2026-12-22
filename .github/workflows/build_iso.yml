@@ -1,5 +1,11 @@
-# Build the EL9 SIMP ISO and attach it to the run, so that anyone with a GitHub
-# account can download and test it.
+# Build the EL9 SIMP ISO, and attach it to the tag's GitHub Release.
+#
+# `dry_run` (the default) only attaches the ISO to the run, where anyone with a
+# GitHub account can download it for 90 days.  Without it, the ISO is also
+# attached to the release, in parts if it is too large for a release file (see
+# build/scripts/iso_release_files.sh).  The release must already exist.
+# Published files are never replaced: if the upload fails partway, re-run the
+# failed job, which attaches the files that are missing from the same build.
 #
 # The base OS is Oracle Linux: RHEL media can't be redistributed.  The SIMP
 # packages come from the `unstable` channel on packages.simp-project.com, so
@@ -21,13 +27,18 @@ on:
         description: Tag to build (e.g. 7.0.0-beta.1)
         required: true
         type: string
+      dry_run:
+        description: "Dry run: keep the ISO as a workflow artifact, and don't attach it to the release"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.ref }}
-  cancel-in-progress: true
+  # Canceling could leave a release with only some of the files
+  cancel-in-progress: false
 
 env:
   REF: ${{ inputs.ref }}
@@ -54,6 +65,10 @@ jobs:
     name: EL9 ISO
     runs-on: ubuntu-26.04
     timeout-minutes: 180
+    outputs:
+      iso: ${{ steps.iso.outputs.name }}
+      iso_id: ${{ steps.upload_iso.outputs.artifact-id }}
+      rpms_id: ${{ steps.upload_rpms.outputs.artifact-id }}
     steps:
       - name: Check that the ref is a tag
         run: |
@@ -62,6 +77,12 @@ jobs:
             echo "::error::'$REF' is not a tag of $GITHUB_REPOSITORY. Only tags are built, because channels are only published from tags."
             exit 1
           fi
+
+      - name: Check that the tag has a release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$REF" --repo "$GITHUB_REPOSITORY" --json url --jq .url
 
       - uses: actions/checkout@v7
         with:
@@ -210,6 +231,7 @@ jobs:
           iso="${isos[0]}"
           sha256sum "$iso" | tee "$iso.sha256"
           cp "$RUNNER_TEMP/mirrored-rpms.txt" "${iso%.iso}.rpms.txt"
+          echo "name=$iso" >> "$GITHUB_OUTPUT"
           echo "path=$PWD/$iso" >> "$GITHUB_OUTPUT"
           echo "rpms=$PWD/${iso%.iso}.rpms.txt" >> "$GITHUB_OUTPUT"
           {
@@ -227,6 +249,7 @@ jobs:
       # `archive: false` uploads the file as it is, not in a zip, and names the
       # artifact after it.
       - name: Upload the ISO
+        id: upload_iso
         uses: actions/upload-artifact@v7
         with:
           path: ${{ steps.iso.outputs.path }}
@@ -239,8 +262,79 @@ jobs:
           archive: false
           if-no-files-found: error
       - name: Upload the list of mirrored packages
+        id: upload_rpms
         uses: actions/upload-artifact@v7
         with:
           path: ${{ steps.iso.outputs.rpms }}
           archive: false
           if-no-files-found: error
+
+  release:
+    name: Attach the ISO to the release
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISO: ${{ needs.build.outputs.iso }}
+    steps:
+      # From the workflow's own commit: older tags don't have the script
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: build/scripts
+
+      - name: Download the ISO and the package list
+        env:
+          ISO_ID: ${{ needs.build.outputs.iso_id }}
+          RPMS_ID: ${{ needs.build.outputs.rpms_id }}
+        run: |
+          # These artifacts aren't zipped, so this is the file itself
+          gh api "repos/$GH_REPO/actions/artifacts/$ISO_ID/zip" > "$ISO"
+          gh api "repos/$GH_REPO/actions/artifacts/$RPMS_ID/zip" > rpms.txt
+
+      - name: Prepare the release files
+        run: |
+          build/scripts/iso_release_files.sh "$ISO" files
+          mv files/notes.md notes.md
+          name="${ISO//\~/.}"
+          mv rpms.txt "files/${name%.iso}.rpms.txt"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          ls -l files
+
+      - name: Attach the files to the release
+        run: |
+          gh release view "$REF" --json assets \
+            --jq '.assets[] | [.name, .digest] | @tsv' > published.tsv
+          # The checksums go last, so a release that has them has every file
+          for path in files/*.iso files/*.part? files/*.rpms.txt "files/$NAME.sha256"; do
+            [ -f "$path" ] || continue  # a pattern that matched nothing
+            file="${path#files/}"
+            digest="$(awk -F'\t' -v f="$file" '$1 == f {print $2}' published.tsv)"
+            if [ -z "$digest" ]; then
+              gh release upload "$REF" "$path"
+            elif [ "$digest" = "sha256:$(sha256sum "$path" | cut -d' ' -f1)" ]; then
+              echo "$file is already published"
+            else
+              echo "::error::$REF already has a different $file. Published files are never replaced."
+              exit 1
+            fi
+          done
+
+      - name: Describe the ISO in the release notes
+        run: |
+          gh release view "$REF" --json body --jq .body > body.md
+          if grep -qF "$NAME" body.md; then
+            echo 'The release notes already describe this ISO'
+            exit 0
+          fi
+          {
+            printf '\n## EL9 ISO\n\n'
+            cat notes.md
+            printf '\n`%s` lists the packages on the ISO.\n' "${NAME%.iso}.rpms.txt"
+          } >> body.md
+          gh release edit "$REF" --notes-file body.md
