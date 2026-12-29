@@ -70,7 +70,7 @@ Recommends: pupmod-puppetlabs-puppet_authorization < 3.0.0
 Requires: pupmod-puppetlabs-stdlib >= 10.2.0
 Recommends: pupmod-puppetlabs-stdlib < 11.0.0
 Requires: pupmod-saz-timezone >= 7.0.0
-Recommends: pupmod-saz-timezone < 8.0.0
+Recommends: pupmod-saz-timezone < 9.0.0
 Requires: pupmod-simp-acpid >= 2.1.0
 Recommends: pupmod-simp-acpid < 3.0.0
 Requires: pupmod-simp-aide >= 9.1.4
