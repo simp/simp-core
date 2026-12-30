@@ -24,6 +24,7 @@ pciutils
 psacct
 quota
 rsync
+rsyslog
 setserial
 shim-x64
 sssd
