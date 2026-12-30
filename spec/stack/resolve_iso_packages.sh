@@ -8,6 +8,7 @@
 #   rpms.txt     package names from every section
 #   groups.txt   package group ids
 #   modules.txt  module streams (name:stream)
+#   excludes.txt packages to leave out (globs of name or name.arch)
 #   extra.repo   the sections that aren't on the DVD (epel, openvox, SIMP)
 #   crb          present if the list has a CRB section
 #
@@ -28,6 +29,9 @@ opts=(
   --setopt=reposdir=/etc/yum.repos.d --setopt=varsdir=/etc/dnf/vars
   --setopt=install_weak_deps=False --setopt=gpgcheck=0
 )
+while read -r pattern; do
+  opts+=(--exclude="$pattern")
+done < /in/excludes.txt
 [ -e /in/crb ] && opts+=(--enablerepo="ol${major}_codeready_builder")
 
 if [ -s /in/modules.txt ]; then

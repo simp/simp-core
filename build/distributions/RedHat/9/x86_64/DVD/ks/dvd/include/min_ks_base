@@ -12,6 +12,7 @@ grub2-efi-x64
 hdparm
 irqbalance
 kbd
+kernel
 libaio
 libutempter
 logrotate

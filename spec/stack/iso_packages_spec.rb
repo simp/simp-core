@@ -62,11 +62,13 @@ module StackIsoPackages
     rpms = []
     groups = []
     streams = []
+    excludes = []
     repos = +''
     config.each do |name, section|
       rpms += (section['rpms'] || []).map { |r| r['name'] }
       groups += (section['packagegroups'] || []).map { |g| g['id'] }
       streams += (section['modules'] || []).map { |m| m['stream'] }
+      excludes += section['exclude_rpms'] || []
       # file:// sections are the DVD; the container's own repositories stand in for it
       next if section['url'].start_with?('file://')
 
@@ -75,6 +77,7 @@ module StackIsoPackages
     File.write(File.join(dir, 'rpms.txt'), rpms.uniq.map { |r| "#{r}\n" }.join)
     File.write(File.join(dir, 'groups.txt'), groups.uniq.map { |g| "#{g}\n" }.join)
     File.write(File.join(dir, 'modules.txt'), streams.uniq.map { |m| "#{m}\n" }.join)
+    File.write(File.join(dir, 'excludes.txt'), excludes.uniq.map { |x| "#{x}\n" }.join)
     File.write(File.join(dir, 'extra.repo'), repos)
     FileUtils.touch(File.join(dir, 'crb')) if config.key?('CRB')
   end
